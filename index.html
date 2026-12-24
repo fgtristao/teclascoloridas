@@ -1165,6 +1165,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button class="pill hdr-only" id="cfgBtn" type="button" title="Configurações" aria-label="Configurações" aria-expanded="false">⚙</button>
   <div class="topbar-actions">
     <button class="pill" id="midi" type="button">PC: Q=C3 · H=C4</button>
+    <button class="pill" id="ledBtn" type="button" title="Acender LEDs do teclado (Casio LK e similares)" style="display:none">💡 LEDs: ON</button>
     <button class="pill" id="metroBtn" type="button" title="Metrônomo">⏱ Metrônomo: OFF</button>
     <button class="pill" id="themeBtn" type="button" title="Alternar tema">🌓</button>
     <button class="pill" id="fs" type="button">Tela cheia</button>
@@ -1483,6 +1484,16 @@ let cur=null,hint=true,ac=null,playing=false,demoT0=0,pos=0,bursts=[],demoTimers
 let rhythmMode=false,rhythmSpeed=1,stepT0=0,cdUntil=0,cdLastShown=0,pausedRhythm=false,pausedRemMs=0;
 let appMode="lesson",musicFilter="all",loopDemo=false,showImporter=false;
 let viewMode="both";
+function isMobileUI(){
+  try{
+    // Celular / tela estreita ou paisagem baixa (mesmo critério do CSS mobile)
+    return window.matchMedia("(max-width:900px), (orientation:landscape) and (max-height:560px)").matches;
+  }catch(e){return Math.min(screen.width||0,screen.height||0)<700}
+}
+function clampViewMode(){
+  if(isMobileUI()&&viewMode==="both")viewMode="hw";
+  return viewMode;
+}
 let metroOn=false,metroTimer=null,metroBeat=0;
 let activeNotes=new Set(),sustainOn=false,sustainedVoices=new Map(),liveVoices=new Map();
 const DEFAULT_BPM=90;
@@ -2016,7 +2027,13 @@ function durLabel(d){
 /* ===== Partitura v21.14: espaçamento proporcional ao tempo, compassos, acordes com haste única,
    bandeirolas, pontos de aumento, rolagem suave e escala automática pela altura do canvas ===== */
 let shScroll=null,shTarget=0,shRaf=0,shSongKey="";
-function sheetGap(H){return Math.max(3.4,Math.min(H>260?15:9,H/20.7))}
+function sheetGap(H){
+  // Celular: gap FIXO (não depende de H) — evita notas encolhendo a cada toque
+  if(typeof isMobileUI==="function"&&isMobileUI()){
+    return window.matchMedia("(orientation:landscape)").matches ? 9.2 : 10.5;
+  }
+  return Math.max(3.4,Math.min(H>260?15:9,H/20.7));
+}
 function sheetStepBeats(st){return Math.max(...st.map(x=>x.dur||1))}
 function sheetLayout(gap){
   const key=(cur.id||cur.t)+"|"+cur.steps.length+"|"+gap.toFixed(2)+"|"+(cur.ts||4);
@@ -2039,9 +2056,16 @@ function drawSheet(){
   const box=$("sheetBox"),cv=$("sheetCanvas");
   if(!box||!cv||!cur||(viewMode!=="both"&&viewMode!=="sheet")){
     if(box)box.style.display="none";
+    if(cv){cv.style.height="";cv.style.minHeight=""}
     return;
   }
   box.style.display="block";
+  // Classe no body para CSS estável (evita loop de altura via JS + ResizeObserver)
+  document.body.classList.toggle("view-sheet", viewMode==="sheet");
+  document.body.classList.toggle("view-hw", viewMode==="hw");
+  document.body.classList.toggle("view-both", viewMode==="both");
+  // Limpa inline height residual de versões anteriores
+  if(cv.style.height||cv.style.minHeight){cv.style.height="";cv.style.minHeight=""}
   const W=cv.clientWidth||700,H=cv.clientHeight||142;
   const gap=sheetGap(H);
   const L=sheetLayout(gap);
@@ -2064,12 +2088,35 @@ function sheetTick(){
   renderSheet();
   if(shScroll!==shTarget)shRaf=requestAnimationFrame(sheetTick);
 }
+function mobileSheetTargetH(){
+  try{
+    if(window.matchMedia("(orientation:landscape) and (max-height:560px)").matches)return 200;
+    if(window.matchMedia("(orientation:portrait) and (min-height:700px)").matches)return 240;
+    return 220;
+  }catch(e){return 220}
+}
+let _sheetLockH=0,_sheetLockW=0;
 function renderSheet(){
   const cv=$("sheetCanvas");
   if(!cv||!cur||!cv.clientWidth)return;
   const dpr=window.devicePixelRatio||1;
-  const W=cv.clientWidth,H=cv.clientHeight||142;
-  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  let W=cv.clientWidth,H=cv.clientHeight||142;
+  // Celular + partitura: altura alvo FIXA (não mede o layout — ele oscila a cada toque)
+  if(typeof isMobileUI==="function"&&isMobileUI()&&viewMode==="sheet"){
+    const want=mobileSheetTargetH();
+    _sheetLockH=want;
+    H=want;
+    if(W>_sheetLockW)_sheetLockW=W;
+    if(_sheetLockW>0)W=Math.max(W,_sheetLockW);
+    cv.style.setProperty("height", want+"px", "important");
+    cv.style.setProperty("min-height", want+"px", "important");
+    cv.style.setProperty("max-height", want+"px", "important");
+  }else{
+    _sheetLockH=0;_sheetLockW=0;
+  }
+  const pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+  // Só recria o buffer se mudou de verdade (≥2px) — evita clear a cada frame/toque
+  if(Math.abs(cv.width-pw)>2||Math.abs(cv.height-ph)>2){cv.width=pw;cv.height=ph}
   const x=cv.getContext("2d");
   x.setTransform(dpr,0,0,dpr,0,0);
   const PAPER="#f8fafc";
@@ -2295,7 +2342,9 @@ const keyEl=n=>keyMap.get(+n)||document.querySelector('.k[data-n="'+n+'"]');
 function flash(n,c){const k=keyEl(n);if(!k)return;k.classList.add(c);setTimeout(()=>k.classList.remove(c),350)}
 function showHint(){
   keyMap.forEach(k=>{if(k.classList.contains("hint"))k.classList.remove("hint","d","e");const fg=k.querySelector(".fg");if(fg)fg.remove()});
-  if(cur&&hint&&cur.step<cur.steps.length)cur.steps[cur.step].forEach((x,i)=>{if(cur.got.includes(i))return;const k=keyEl(x.n);if(k){k.classList.add("hint",x.h);k.style.setProperty("--hc",HAND_HEX[x.h]||"#fbbf24");const s=document.createElement("span");s.className="fg";s.textContent=x.f;k.appendChild(s)}})}
+  if(cur&&hint&&cur.step<cur.steps.length)cur.steps[cur.step].forEach((x,i)=>{if(cur.got.includes(i))return;const k=keyEl(x.n);if(k){k.classList.add("hint",x.h);k.style.setProperty("--hc",HAND_HEX[x.h]||"#fbbf24");const s=document.createElement("span");s.className="fg";s.textContent=x.f;k.appendChild(s)}});
+  try{ledSyncStep()}catch(e){}
+}
 
 function mapKey(key){if(!key)return undefined;return KEYS[key.toLowerCase()]}
 const pcHeld=new Map();
@@ -2356,6 +2405,17 @@ addEventListener("keyup",e=>{
 addEventListener("blur",()=>{pcHeld.forEach(n=>release(n));pcHeld.clear();activeNotes.clear();setSustain(false)});
 
 let midiAccess=null,midiBound=false,wakeLock=null;
+/* ===== LEDs de teclados iluminados (Casio LK-S250 e série LK) =====
+   O Casio usa "MIDI IN Navigate": Note On nos canais de navegação acendem as teclas.
+   Padrão de fábrica: canal 4 = mão direita, canal 3 = mão esquerda.
+   Com MIDIInNavigate=Listen e canais em 1, o canal 1 também funciona.
+   Enviamos nos canais 1, 3 e 4 para cobrir os setups mais comuns. */
+let ledGuide=true; // preferência do usuário
+try{const v=localStorage.getItem("tc-led-guide");if(v==="0")ledGuide=false;if(v==="1")ledGuide=true}catch(e){}
+const LED_CHS=[0,2,3]; // canais MIDI 1, 3, 4 (0-indexed)
+const ledLit=new Set(); // notas atualmente acesas no hardware
+let midiOuts=[];
+
 async function keepAwake(){
   try{if("wakeLock" in navigator&&!wakeLock&&document.visibilityState==="visible"){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}
 }
@@ -2369,20 +2429,107 @@ function onMidi(m){
   else if(c===0xB0&&n===64)setSustain(v>=64);
 }
 
+function midiSend(bytes){
+  if(!midiOuts.length)return;
+  for(const o of midiOuts){
+    try{o.send(bytes)}catch(e){}
+  }
+}
+function ledHasOut(){return midiOuts.length>0}
+function ledAllOff(){
+  if(!ledLit.size&&!midiOuts.length)return;
+  // All Notes Off em cada canal de navegação + Note Off individual
+  LED_CHS.forEach(ch=>{
+    midiSend([0xB0|ch,123,0]); // All Notes Off
+    midiSend([0xB0|ch,120,0]); // All Sound Off (seguro)
+  });
+  ledLit.forEach(n=>{
+    LED_CHS.forEach(ch=>{
+      midiSend([0x80|ch,n&127,64]);
+      midiSend([0x90|ch,n&127,0]);
+    });
+  });
+  ledLit.clear();
+}
+function ledOn(n,vel=100){
+  if(!ledGuide||!midiOuts.length)return;
+  n=n&127;vel=Math.max(1,Math.min(127,vel|0));
+  LED_CHS.forEach(ch=>midiSend([0x90|ch,n,vel]));
+  ledLit.add(n);
+}
+function ledOff(n){
+  if(!midiOuts.length)return;
+  n=n&127;
+  LED_CHS.forEach(ch=>{
+    midiSend([0x80|ch,n,64]);
+    midiSend([0x90|ch,n,0]);
+  });
+  ledLit.delete(n);
+}
+/** Acende exatamente o conjunto de notas (apaga as que saíram). */
+function ledSetNotes(notes){
+  if(!ledGuide||!midiOuts.length){ledAllOff();return}
+  const want=new Set();
+  (notes||[]).forEach(n=>{if(typeof n==="number"&&n>=0&&n<=127)want.add(n|0)});
+  ledLit.forEach(n=>{if(!want.has(n))ledOff(n)});
+  want.forEach(n=>{if(!ledLit.has(n))ledOn(n,110)});
+}
+/** Sincroniza LEDs com o passo atual da lição (notas ainda não acertadas). */
+function ledSyncStep(){
+  if(!ledGuide||!midiOuts.length||!cur||!hint){ledAllOff();return}
+  if(cur.state!=="play"||cur.step>=cur.steps.length){ledAllOff();return}
+  const st=cur.steps[cur.step]||[];
+  const notes=[];
+  st.forEach((x,i)=>{if(!(cur.got&&cur.got.includes(i)))notes.push(x.n)});
+  ledSetNotes(notes);
+}
+
 function refreshMidiPorts(){
   const st=$("midi");
   if(!midiAccess)return;
-  let c=0;const names=[];
+  let cIn=0;const names=[];
   midiAccess.inputs.forEach(i=>{
     if(i.state==="connected"){
       i.onmidimessage=onMidi;
       if(i.open)i.open().catch(()=>{});
-      c++;names.push(i.name||"MIDI USB");
+      cIn++;names.push(i.name||"MIDI USB");
+    }
+  });
+  midiOuts=[];
+  let cOut=0,ledName="";
+  midiAccess.outputs.forEach(o=>{
+    if(o.state==="connected"){
+      if(o.open)o.open().catch(()=>{});
+      midiOuts.push(o);cOut++;
+      const nm=(o.name||"").toLowerCase();
+      if(/casio|lk-|lk |ct-s|illuminat|key.?light|navigate/i.test(nm)||!ledName)ledName=o.name||"MIDI Out";
     }
   });
   st.classList.remove("warn");
-  if(c>0){st.textContent="Teclado: "+names.join(", ");st.classList.add("on");keepAwake()}
-  else{st.textContent="PC: Q=C3 · H=C4 (toque p/ MIDI)";st.classList.remove("on")}
+  if(cIn>0||cOut>0){
+    let t="Teclado: "+(names.length?names.join(", "):(ledName||"MIDI"));
+    if(cOut>0)t+=(ledGuide?" · 💡 LEDs ON":" · 💡 LEDs off");
+    st.textContent=t;st.classList.add("on");keepAwake();
+    if(cOut>0&&ledGuide)ledSyncStep();
+  }else{
+    st.textContent="PC: Q=C3 · H=C4 (toque p/ MIDI)";st.classList.remove("on");
+    midiOuts=[];ledAllOff();
+  }
+  // Atualiza botão de LEDs se existir
+  const lb=$("ledBtn");
+  if(lb){
+    lb.style.display=cOut>0?"":"none";
+    lb.textContent=ledGuide?"💡 LEDs: ON":"💡 LEDs: OFF";
+    lb.className="pill"+(ledGuide?" on":"");
+  }
+}
+
+function toggleLedGuide(){
+  ledGuide=!ledGuide;
+  try{localStorage.setItem("tc-led-guide",ledGuide?"1":"0")}catch(e){}
+  if(!ledGuide)ledAllOff();
+  else ledSyncStep();
+  refreshMidiPorts();
 }
 
 async function initMidi(fromUser=false){
@@ -2390,6 +2537,7 @@ async function initMidi(fromUser=false){
   if(!window.isSecureContext){st.textContent="Teclado: abra via HTTPS";st.classList.add("warn");return}
   if(!navigator.requestMIDIAccess){st.textContent="Teclado: abra no Google Chrome";st.classList.add("warn");return}
   try{
+    // sysex false é suficiente; navigate usa Note On normal
     if(!midiAccess)midiAccess=await navigator.requestMIDIAccess({sysex:false});
     if(!midiBound){midiAccess.onstatechange=refreshMidiPorts;midiBound=true}
     refreshMidiPorts();
@@ -2401,7 +2549,7 @@ async function initMidi(fromUser=false){
   }
 }
 
-function stopDemo(){demoTimers.forEach(clearTimeout);demoTimers=[];playing=false;try{document.querySelectorAll(".k.on").forEach(k=>k.classList.remove("on"))}catch(e){}}
+function stopDemo(){demoTimers.forEach(clearTimeout);demoTimers=[];playing=false;try{document.querySelectorAll(".k.on").forEach(k=>k.classList.remove("on"))}catch(e){}try{ledAllOff();if(cur&&cur.state==="play")ledSyncStep()}catch(e){}}
 /* Prévia de faixa (MIDI/import) sem entrar na lição */
 let _previewing=false;
 function previewPlay(steps,bpm,onDone){
@@ -2415,11 +2563,11 @@ function previewPlay(steps,bpm,onDone){
     const d=Math.max(0.25,...st.map(x=>x.dur||1))*beat;
     const t0=acc;const ids=st.map(()=>++uid);
     demoTimers.push(setTimeout(()=>st.forEach((x,k)=>{
-      voiceId[x.n]=ids[k];tone(x.n,.72);flash(x.n,"on");
+      voiceId[x.n]=ids[k];tone(x.n,.72);flash(x.n,"on");try{ledOn(x.n)}catch(e){}
     }),t0));
     st.forEach((x,k)=>{
       const L=(x.len||x.dur||1)*beat*0.95;
-      demoTimers.push(setTimeout(()=>{if(voiceId[x.n]===ids[k])releaseTone(x.n,true)},t0+L));
+      demoTimers.push(setTimeout(()=>{if(voiceId[x.n]===ids[k]){releaseTone(x.n,true);try{ledOff(x.n)}catch(e){}}},t0+L));
     });
     acc+=d;
   });
@@ -2656,10 +2804,10 @@ function listen(){
     const d=Math.max(...st.map(x=>x.dur||1))*beat;
     const t0=acc;
     const ids=st.map(()=>++uid);
-    demoTimers.push(setTimeout(()=>st.forEach((x,k)=>{voiceId[x.n]=ids[k];tone(x.n,.7);flash(x.n,"on");spawnSparks(x.n,noteStyle(x.n).hex,6)}),t0));
+    demoTimers.push(setTimeout(()=>st.forEach((x,k)=>{voiceId[x.n]=ids[k];tone(x.n,.7);flash(x.n,"on");spawnSparks(x.n,noteStyle(x.n).hex,6);try{ledOn(x.n)}catch(e){}}),t0));
     st.forEach((x,k)=>{
       const L=(x.len||x.dur||1)*beat*0.96;
-      demoTimers.push(setTimeout(()=>{if(voiceId[x.n]===ids[k])releaseTone(x.n,true)},t0+L));
+      demoTimers.push(setTimeout(()=>{if(voiceId[x.n]===ids[k]){releaseTone(x.n,true);try{ledOff(x.n)}catch(e){}}},t0+L));
     });
     acc+=d;
   });
@@ -2717,7 +2865,7 @@ function drawFreePanel(){
 
 function drawPath(){
   stopDemo();setMusicPausedForCountdown(false);clearHolds();cur=null;
-  document.body.classList.remove("ls");$("hw").style.display="none";const _hs=$("hwStage");if(_hs)_hs.style.display="none";const _tn=$("trackNav");if(_tn)_tn.innerHTML="";const _hb=$("hitBand");if(_hb){_hb.className="hit-band";const _hm=$("hitBandMarks");if(_hm)_hm.innerHTML=""}$("sheetBox").style.display="none";showHint();
+  document.body.classList.remove("ls","view-sheet","view-hw","view-both");try{ledAllOff()}catch(e){}$("hw").style.display="none";const _hs=$("hwStage");if(_hs)_hs.style.display="none";const _tn=$("trackNav");if(_tn)_tn.innerHTML="";const _hb=$("hitBand");if(_hb){_hb.className="hit-band";const _hm=$("hitBandMarks");if(_hm)_hm.innerHTML=""}$("sheetBox").style.display="none";showHint();
   if(appMode==="free"){drawFreePanel();return}
   const m=$("main");
   const tabs='<div class="row" style="justify-content:center;margin:0 0 14px;gap:8px">'+
@@ -3163,6 +3311,10 @@ function showLevelBridge(info){
 function drawLesson(){
   const m=$("main");const c=cur;document.body.classList.add("ls");
   if(c.state!=="win")hideAd();
+  clampViewMode();
+  document.body.classList.toggle("view-sheet", viewMode==="sheet");
+  document.body.classList.toggle("view-hw", viewMode==="hw");
+  document.body.classList.toggle("view-both", viewMode==="both");
   const showHw=(viewMode==="both"||viewMode==="hw");
   const hwStage=$("hwStage");
   if(hwStage)hwStage.style.display=showHw?"block":"none";
@@ -3307,7 +3459,17 @@ function drawLesson(){
     if($("introOff"))$("introOff").onclick=()=>{introOn=false;try{localStorage.setItem('domaior-intro','off')}catch(e){}c.introDone=true;c.introForce=false;drawLesson()};
     if($("helpBtn"))$("helpBtn").onclick=()=>{c.introDone=false;c.introForce=true;drawLesson()};
     $("vmBtn").onclick=()=>{
-      viewMode=viewMode==="both"?"sheet":(viewMode==="sheet"?"hw":"both");
+      // No celular: só partitura OU pista 3D (nunca os dois juntos)
+      if(isMobileUI()){
+        viewMode=viewMode==="sheet"?"hw":"sheet";
+      }else{
+        viewMode=viewMode==="both"?"sheet":(viewMode==="sheet"?"hw":"both");
+      }
+      _sheetLockH=0;_sheetLockW=0;
+      if(viewMode!=="sheet"){
+        const cv=$("sheetCanvas");
+        if(cv){cv.style.removeProperty("height");cv.style.removeProperty("min-height");cv.style.removeProperty("max-height")}
+      }
       drawLesson();
       requestAnimationFrame(tiltKb);
     };
@@ -4008,6 +4170,8 @@ try{
 }catch(x){fsBtn.textContent="Tela cheia indisponível"}};
 
 $("midi").onclick=()=>{unlockAudio();initMidi(true)};
+const _ledBtn=$("ledBtn");if(_ledBtn)_ledBtn.onclick=()=>{unlockAudio();initMidi(true);toggleLedGuide()};
+
 
 function decorateKeys(){document.querySelectorAll('#kb .k').forEach(k=>{if(k.querySelector('.fz'))return;
 const f=document.createElement('i');f.className='fz';k.appendChild(f);
@@ -4051,7 +4215,15 @@ layoutKb();
 const _start=start;start=function(f,asMusic){_start(f,asMusic);layoutKb()};
 const _drawPath=drawPath;drawPath=function(){_drawPath.apply(this,arguments);layoutKb()};
 let _rzT=0;
-function onResize(){clearTimeout(_rzT);_rzT=setTimeout(()=>{if(window.__kbGeo)window.__kbGeo.dirty=true;layoutKb();drawSheet();requestAnimationFrame(tiltKb)},80)}
+function onResize(){clearTimeout(_rzT);_rzT=setTimeout(()=>{
+  if(window.__kbGeo)window.__kbGeo.dirty=true;
+  // Celular: se estava em "ambos", força um só e redesenha a lição
+  if(isMobileUI()&&viewMode==="both"){
+    viewMode="hw";
+    if(cur&&document.body.classList.contains("ls")){try{drawLesson()}catch(e){}}
+  }
+  layoutKb();drawSheet();requestAnimationFrame(tiltKb)
+},80)}
 addEventListener('resize',onResize);
 window.visualViewport?.addEventListener('resize',onResize);
 
@@ -4659,7 +4831,211 @@ html body.ls #hwStage[style*="display: none"]{display:none!important}
   html body.ls:has(#hwStage[style*="none"]) #sheetBox{grid-row:2/5!important;align-self:center!important}
   html body.ls:has(#hwStage[style*="none"]) #sheetBox #sheetCanvas{height:min(48vh,240px)!important}
 }
+
+
+/* ===== Celular: partitura estável (sem loop de encolhimento) ===== */
+/* Altura FIXA em px — não usa % do flex pai (isso gerava feedback e encolhia). */
+@media (max-width:900px), (orientation:landscape) and (max-height:560px){
+  html body.ls.view-sheet #sheetBox,
+  html body.ls.view-sheet .sheet-box{
+    flex:none !important;
+    align-self:center !important;
+    width:auto !important;
+    max-width:calc(100% - 16px) !important;
+    margin:6px auto 4px !important;
+    z-index:6 !important;
+  }
+  html body.ls.view-sheet #sheetCanvas,
+  html body.ls.view-sheet .sheet-canvas{
+    height:200px !important;
+    min-height:200px !important;
+    max-height:200px !important;
+    width:100% !important;
+    flex:none !important;
+  }
+}
+@media (orientation:portrait) and (max-width:900px){
+  html body.ls.view-sheet #sheetCanvas,
+  html body.ls.view-sheet .sheet-canvas{
+    height:220px !important;
+    min-height:220px !important;
+    max-height:220px !important;
+  }
+}
+@media (orientation:landscape) and (max-height:560px){
+  html body.ls.view-sheet #sheetBox,
+  html body.ls.view-sheet .sheet-box{
+    grid-column:2 !important;
+    grid-row:2 / 5 !important;
+    align-self:center !important;
+    justify-self:stretch !important;
+    max-width:none !important;
+    width:auto !important;
+    margin:8px 10px !important;
+    display:block !important;
+  }
+  html body.ls.view-sheet #sheetCanvas,
+  html body.ls.view-sheet .sheet-canvas{
+    height:min(220px, 48vh) !important;
+    min-height:160px !important;
+    max-height:240px !important;
+  }
+  html body.ls.view-sheet.panel-off #sheetBox,
+  html body.ls.view-sheet.panel-off .sheet-box{
+    grid-column:1/-1 !important;
+    max-width:min(960px, calc(100% - 24px)) !important;
+    margin:8px auto !important;
+    justify-self:center !important;
+  }
+  /* Anula regras antigas que forçavam 76–130px na paisagem */
+  html body.ls.view-sheet #sheetBox #sheetCanvas{
+    height:min(220px, 48vh) !important;
+    min-height:160px !important;
+  }
+}
+@media (min-height:500px) and (max-width:900px) and (orientation:portrait){
+  html body.ls.view-sheet #sheetCanvas,
+  html body.ls.view-sheet .sheet-canvas{
+    height:240px !important;
+    min-height:240px !important;
+    max-height:240px !important;
+  }
+}
+
+/* ===== Painel de dicas oculto (panel-off): pista/partitura em largura total e centralizadas ===== */
+@media (orientation:landscape) and (max-height:560px),
+       (orientation:landscape) and (min-width:900px){
+  html body.ls.panel-off{grid-template-columns:1fr !important}
+  html body.ls.panel-off .hw-stage,
+  html body.ls.panel-off #hwStage{
+    grid-column:1/-1 !important;grid-row:2 !important;width:100% !important;max-width:none !important;
+    margin:0 !important;padding:6px 12px 0 !important;justify-self:stretch !important;align-self:stretch !important;
+  }
+  html body.ls.panel-off .sheet-box,
+  html body.ls.panel-off #sheetBox{
+    grid-column:1/-1 !important;grid-row:2 !important;width:auto !important;
+    max-width:min(960px, calc(100% - 24px)) !important;margin:8px auto 0 !important;
+    justify-self:center !important;align-self:start !important;
+  }
+  html body.ls.panel-off .track-nav,
+  html body.ls.panel-off #trackNav{
+    grid-column:1/-1 !important;left:50% !important;right:auto !important;
+    transform:translateX(-50%) !important;max-width:min(90vw, 720px) !important;
+    top:calc(env(safe-area-inset-top,0px) + 44px) !important;
+  }
+  html body.ls.panel-off .piano-stack,
+  html body.ls.panel-off #pianoStack,
+  html body.ls.panel-off .kb{grid-column:1/-1 !important}
+  html body.ls.panel-off:has(#hwStage[style*="none"]) .sheet-box,
+  html body.ls.panel-off:has(#hwStage[style*="none"]) #sheetBox{
+    grid-row:2 !important;align-self:center !important;
+    max-width:min(1100px, calc(100% - 32px)) !important;margin:12px auto !important;
+  }
+  html body.ls.panel-off:has(#hwStage[style*="none"]) .sheet-canvas,
+  html body.ls.panel-off:has(#hwStage[style*="none"]) #sheetCanvas{height:min(52vh, 280px) !important}
+  html body.ls.panel-off:has(#hwStage:not([style*="none"])):has(#sheetBox:not([style*="none"])) .hw-stage,
+  html body.ls.panel-off:has(#hwStage:not([style*="none"])):has(#sheetBox:not([style*="none"])) #hwStage{
+    margin-top:clamp(110px, 24vh, 160px) !important;
+  }
+}
+@media (orientation:landscape) and (max-height:560px){
+  html body.ls.panel-off{
+    grid-template-columns:1fr !important;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto !important;
+  }
+  html body.ls.panel-off #sheetBox{
+    grid-column:1/-1 !important;grid-row:2 !important;margin:4px auto 0 !important;
+    max-width:min(960px, calc(100% - 20px)) !important;justify-self:center !important;
+  }
+  html body.ls.panel-off #trackNav{
+    grid-column:1/-1 !important;grid-row:3 !important;position:static !important;transform:none !important;
+    left:auto !important;justify-self:center !important;margin:3px auto 0 !important;
+    max-width:min(90vw, 720px) !important;
+  }
+  html body.ls.panel-off #hwStage.hw-stage,
+  html body.ls.panel-off:has(#hwStage):has(#sheetBox) #hwStage.hw-stage{
+    grid-column:1/-1 !important;grid-row:4 !important;margin:0 !important;padding:4px 12px 0 !important;
+  }
+  html body.ls.panel-off #pianoStack{grid-column:1/-1 !important;grid-row:5 !important}
+  html body.ls.panel-off:has(#hwStage[style*="none"]) #sheetBox{grid-row:2/5 !important;align-self:center !important}
+}
+@media (min-width:900px) and (min-height:521px){
+  html body.ls.panel-off{grid-template-columns:1fr !important}
+  html body.ls.panel-off main{display:none !important}
+  html body.ls.panel-off footer{
+    grid-column:1/-1 !important;grid-row:2 !important;border-left:0 !important;padding:10px 16px 0 !important;
+  }
+  html body.ls.panel-off .sheet-box,
+  html body.ls.panel-off #sheetBox{
+    max-width:min(1100px, 100%) !important;margin-left:auto !important;margin-right:auto !important;
+    align-self:center !important;width:100% !important;
+  }
+  html body.ls.panel-off .hw-stage,
+  html body.ls.panel-off #hwStage{max-width:none !important;width:100% !important}
+  html body.ls.panel-off .track-nav,
+  html body.ls.panel-off #trackNav{
+    left:50% !important;transform:translateX(-50%) !important;max-width:min(90%, 720px) !important;
+  }
+  html body.ls.panel-off .piano-stack,
+  html body.ls.panel-off #pianoStack{max-width:none !important;width:100% !important}
+  html body.ls.panel-off:has(#hwStage[style*="none"]) #sheetBox #sheetCanvas{
+    height:clamp(200px, 40vh, 360px) !important;
+  }
+}
+:fullscreen body.ls.panel-off,
+html:fullscreen body.ls.panel-off,
+body.ls.panel-off:fullscreen{grid-template-columns:1fr !important}
+
+/* ===== LOCK final: partitura no celular NÃO encolhe durante o toque ===== */
+html body.ls.view-sheet #sheetBox #sheetCanvas.sheet-canvas,
+html body.ls.view-sheet #sheetCanvas{
+  height:220px !important;
+  min-height:220px !important;
+  max-height:220px !important;
+  flex:none !important;
+}
+@media (orientation:landscape) and (max-height:560px){
+  html body.ls.view-sheet #sheetBox #sheetCanvas.sheet-canvas,
+  html body.ls.view-sheet #sheetCanvas{
+    height:200px !important;
+    min-height:200px !important;
+    max-height:200px !important;
+  }
+}
+@media (orientation:portrait) and (min-height:700px){
+  html body.ls.view-sheet #sheetBox #sheetCanvas.sheet-canvas,
+  html body.ls.view-sheet #sheetCanvas{
+    height:240px !important;
+    min-height:240px !important;
+    max-height:240px !important;
+  }
+}
+/* Anula explicitamente o clamp antigo 76–130px da paisagem */
+@media (orientation:landscape) and (max-height:560px){
+  html body.ls.view-sheet #sheetBox #sheetCanvas{
+    height:200px !important;
+    min-height:200px !important;
+    max-height:200px !important;
+  }
+}
+
 </style>
+<script>
+(function(){
+  const pb=document.getElementById("panelBtn");
+  if(!pb)return;
+  pb.addEventListener("click",function(){
+    requestAnimationFrame(function(){
+      if(window.__kbGeo)window.__kbGeo.dirty=true;
+      try{if(typeof layoutKb==="function")layoutKb()}catch(e){}
+      try{if(typeof tiltKb==="function")tiltKb()}catch(e){}
+      try{if(typeof drawSheet==="function")drawSheet()}catch(e){}
+      try{if(typeof sharedPianoWidth==="function")sharedPianoWidth()}catch(e){}
+      window.dispatchEvent(new Event("resize"));
+    });
+  });
+})();
+</script>
 <script>
 /* mantém o passo atual visível na barra de navegação e redesenha quando a área muda */
 (function(){
@@ -4667,7 +5043,19 @@ html body.ls #hwStage[style*="display: none"]{display:none!important}
   if(tn)new MutationObserver(()=>{const c=tn.querySelector("i.c");
     if(c)tn.scrollLeft+=c.getBoundingClientRect().left-tn.getBoundingClientRect().left-tn.clientWidth/2;
   }).observe(tn,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
-  if(box&&window.ResizeObserver)new ResizeObserver(()=>{try{drawSheet()}catch(e){}}).observe(box);
+  if(box&&window.ResizeObserver){
+    let _sw=0,_sh=0,_st=0;
+    new ResizeObserver(()=>{
+      const w=box.clientWidth|0,h=box.clientHeight|0;
+      // ignora micro-mudanças e evita loop quando só a altura oscila
+      if(Math.abs(w-_sw)<2&&Math.abs(h-_sh)<8)return;
+      clearTimeout(_st);
+      _st=setTimeout(()=>{
+        _sw=box.clientWidth|0;_sh=box.clientHeight|0;
+        try{drawSheet()}catch(e){}
+      },120);
+    }).observe(box);
+  }
 })();
 </script>
 </body>
