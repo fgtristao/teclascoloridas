@@ -1165,7 +1165,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button class="pill hdr-only" id="cfgBtn" type="button" title="Configurações" aria-label="Configurações" aria-expanded="false">⚙</button>
   <div class="topbar-actions">
     <button class="pill" id="midi" type="button">PC: Q=C3 · H=C4</button>
-    <button class="pill" id="ledBtn" type="button" title="Acender LEDs do teclado (Casio LK e similares)" style="display:none">💡 LEDs: ON</button>
+    <button class="pill" id="ledBtn" type="button" title="LEDs do teclado (Casio LK). No piano: FUNCTION → MIDI In Navigate → BothHand Off (só luz, sem som). Canais 3 e 4." style="display:none">💡 LEDs: ON</button>
     <button class="pill" id="metroBtn" type="button" title="Metrônomo">⏱ Metrônomo: OFF</button>
     <button class="pill" id="themeBtn" type="button" title="Alternar tema">🌓</button>
     <button class="pill" id="fs" type="button">Tela cheia</button>
@@ -2406,15 +2406,16 @@ addEventListener("blur",()=>{pcHeld.forEach(n=>release(n));pcHeld.clear();active
 
 let midiAccess=null,midiBound=false,wakeLock=null;
 /* ===== LEDs de teclados iluminados (Casio LK-S250 e série LK) =====
-   O Casio usa "MIDI IN Navigate": Note On nos canais de navegação acendem as teclas.
-   Padrão de fábrica: canal 4 = mão direita, canal 3 = mão esquerda.
-   Com MIDIInNavigate=Listen e canais em 1, o canal 1 também funciona.
-   Enviamos nos canais 1, 3 e 4 para cobrir os setups mais comuns. */
-let ledGuide=true; // preferência do usuário
+   Acende teclas via "MIDI IN Navigate" nos canais 3 (esq) e 4 (dir) — padrão Casio.
+   NÃO enviamos no canal 1: nele o teclado SEMPRE toca som (GM).
+   No Casio: FUNCTION → MIDI In Navigate → "BothHand Off" (só luz, sem som).
+   "Listen" acende E toca; por isso o padrão recomendado é BothHand Off. */
+let ledGuide=true;
 try{const v=localStorage.getItem("tc-led-guide");if(v==="0")ledGuide=false;if(v==="1")ledGuide=true}catch(e){}
-const LED_CHS=[0,2,3]; // canais MIDI 1, 3, 4 (0-indexed)
-const ledLit=new Set(); // notas atualmente acesas no hardware
+const LED_CHS=[2,3]; // canais MIDI 3 e 4 (0-indexed) — navigate padrão Casio
+const ledLit=new Set();
 let midiOuts=[];
+let _ledMuted=false;
 
 async function keepAwake(){
   try{if("wakeLock" in navigator&&!wakeLock&&document.visibilityState==="visible"){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}
@@ -2436,12 +2437,22 @@ function midiSend(bytes){
   }
 }
 function ledHasOut(){return midiOuts.length>0}
+/** Silencia canais de navegação (volume/expression=0) para preferir só luz.
+ *  No Casio o ideal ainda é MIDI In Navigate = BothHand Off. */
+function ledMuteNavChannels(){
+  if(!midiOuts.length)return;
+  LED_CHS.forEach(ch=>{
+    midiSend([0xB0|ch,7,0]);   // Volume 0
+    midiSend([0xB0|ch,11,0]);  // Expression 0
+    midiSend([0xB0|ch,120,0]); // All Sound Off
+  });
+  _ledMuted=true;
+}
 function ledAllOff(){
   if(!ledLit.size&&!midiOuts.length)return;
-  // All Notes Off em cada canal de navegação + Note Off individual
   LED_CHS.forEach(ch=>{
     midiSend([0xB0|ch,123,0]); // All Notes Off
-    midiSend([0xB0|ch,120,0]); // All Sound Off (seguro)
+    midiSend([0xB0|ch,120,0]); // All Sound Off
   });
   ledLit.forEach(n=>{
     LED_CHS.forEach(ch=>{
@@ -2453,8 +2464,15 @@ function ledAllOff(){
 }
 function ledOn(n,vel=100){
   if(!ledGuide||!midiOuts.length)return;
-  n=n&127;vel=Math.max(1,Math.min(127,vel|0));
-  LED_CHS.forEach(ch=>midiSend([0x90|ch,n,vel]));
+  if(!_ledMuted)ledMuteNavChannels();
+  n=n&127;
+  // Velocity baixa: alguns firmwares acendem com qualquer v>0; reduz chance de “soco” sonoro
+  const v=Math.max(1,Math.min(30,vel|0));
+  LED_CHS.forEach(ch=>{
+    midiSend([0xB0|ch,7,0]);
+    midiSend([0xB0|ch,11,0]);
+    midiSend([0x90|ch,n,v]);
+  });
   ledLit.add(n);
 }
 function ledOff(n){
@@ -2510,7 +2528,7 @@ function refreshMidiPorts(){
     let t="Teclado: "+(names.length?names.join(", "):(ledName||"MIDI"));
     if(cOut>0)t+=(ledGuide?" · 💡 LEDs ON":" · 💡 LEDs off");
     st.textContent=t;st.classList.add("on");keepAwake();
-    if(cOut>0&&ledGuide)ledSyncStep();
+    if(cOut>0){_ledMuted=false;ledMuteNavChannels();if(ledGuide)ledSyncStep()}
   }else{
     st.textContent="PC: Q=C3 · H=C4 (toque p/ MIDI)";st.classList.remove("on");
     midiOuts=[];ledAllOff();
