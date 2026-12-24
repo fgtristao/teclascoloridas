@@ -1165,7 +1165,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button class="pill hdr-only" id="cfgBtn" type="button" title="Configurações" aria-label="Configurações" aria-expanded="false">⚙</button>
   <div class="topbar-actions">
     <button class="pill" id="midi" type="button">PC: Q=C3 · H=C4</button>
-    <button class="pill" id="ledBtn" type="button" title="LEDs do teclado (Casio LK). No piano: FUNCTION → MIDI In Navigate → BothHand Off (só luz, sem som). Canais 3 e 4." style="display:none">💡 LEDs: ON</button>
+    <button class="pill" id="ledBtn" type="button" title="Ligar/desligar LEDs. No Casio: MIDI In Navigate = Listen ou BothHand Off; canais 3 e 4 (ou 1). Clique direito ou segure para testar." style="display:none">💡 LEDs: ON</button>
+    <button class="pill" id="ledTestBtn" type="button" title="Testar LEDs (acende Dó–Mi–Sol)" style="display:none">💡 Teste</button>
     <button class="pill" id="metroBtn" type="button" title="Metrônomo">⏱ Metrônomo: OFF</button>
     <button class="pill" id="themeBtn" type="button" title="Alternar tema">🌓</button>
     <button class="pill" id="fs" type="button">Tela cheia</button>
@@ -2405,17 +2406,17 @@ addEventListener("keyup",e=>{
 addEventListener("blur",()=>{pcHeld.forEach(n=>release(n));pcHeld.clear();activeNotes.clear();setSustain(false)});
 
 let midiAccess=null,midiBound=false,wakeLock=null;
-/* ===== LEDs de teclados iluminados (Casio LK-S250 e série LK) =====
-   Acende teclas via "MIDI IN Navigate" nos canais 3 (esq) e 4 (dir) — padrão Casio.
-   NÃO enviamos no canal 1: nele o teclado SEMPRE toca som (GM).
-   No Casio: FUNCTION → MIDI In Navigate → "BothHand Off" (só luz, sem som).
-   "Listen" acende E toca; por isso o padrão recomendado é BothHand Off. */
+/* ===== LEDs Casio LK (compatível com Synthesia / MIDI In Navigate) =====
+   Synthesia no LK-S250 usa "Proprietary 2"; o caminho aberto documentado é:
+   Note On nos canais de navegação (3/4 padrão, ou 1 se o usuário configurou).
+   Enviamos nos 3 canais. NÃO silenciamos volume (isso apagava a luz em alguns firmwares).
+   No teclado: MIDI In Navigate = Listen ou BothHand Off; Key Light = On. */
 let ledGuide=true;
 try{const v=localStorage.getItem("tc-led-guide");if(v==="0")ledGuide=false;if(v==="1")ledGuide=true}catch(e){}
-const LED_CHS=[2,3]; // canais MIDI 3 e 4 (0-indexed) — navigate padrão Casio
+/* 0=canal1, 2=canal3, 3=canal4 — cobre Synthesia "Channel 3" e navigate 3/4 e 1/1 */
+let LED_CHS=[0,2,3];
 const ledLit=new Set();
 let midiOuts=[];
-let _ledMuted=false;
 
 async function keepAwake(){
   try{if("wakeLock" in navigator&&!wakeLock&&document.visibilityState==="visible"){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}
@@ -2431,29 +2432,20 @@ function onMidi(m){
 }
 
 function midiSend(bytes){
-  if(!midiOuts.length)return;
+  if(!midiOuts.length)return false;
+  let ok=false;
   for(const o of midiOuts){
-    try{o.send(bytes)}catch(e){}
+    try{o.send(bytes);ok=true}catch(e){}
   }
+  return ok;
 }
 function ledHasOut(){return midiOuts.length>0}
-/** Silencia canais de navegação (volume/expression=0) para preferir só luz.
- *  No Casio o ideal ainda é MIDI In Navigate = BothHand Off. */
-function ledMuteNavChannels(){
-  if(!midiOuts.length)return;
-  LED_CHS.forEach(ch=>{
-    midiSend([0xB0|ch,7,0]);   // Volume 0
-    midiSend([0xB0|ch,11,0]);  // Expression 0
-    midiSend([0xB0|ch,120,0]); // All Sound Off
-  });
-  _ledMuted=true;
-}
 function ledAllOff(){
-  if(!ledLit.size&&!midiOuts.length)return;
-  LED_CHS.forEach(ch=>{
-    midiSend([0xB0|ch,123,0]); // All Notes Off
-    midiSend([0xB0|ch,120,0]); // All Sound Off
-  });
+  if(!midiOuts.length){ledLit.clear();return}
+  // Note Off em todos os canais + All Notes Off
+  for(let ch=0;ch<16;ch++){
+    midiSend([0xB0|ch,123,0]);
+  }
   ledLit.forEach(n=>{
     LED_CHS.forEach(ch=>{
       midiSend([0x80|ch,n&127,64]);
@@ -2464,13 +2456,10 @@ function ledAllOff(){
 }
 function ledOn(n,vel=100){
   if(!ledGuide||!midiOuts.length)return;
-  if(!_ledMuted)ledMuteNavChannels();
   n=n&127;
-  // Velocity baixa: alguns firmwares acendem com qualquer v>0; reduz chance de “soco” sonoro
-  const v=Math.max(1,Math.min(30,vel|0));
+  const v=Math.max(1,Math.min(127,vel|0));
   LED_CHS.forEach(ch=>{
-    midiSend([0xB0|ch,7,0]);
-    midiSend([0xB0|ch,11,0]);
+    // Note On padrão (como Synthesia Channel 3 / navigate)
     midiSend([0x90|ch,n,v]);
   });
   ledLit.add(n);
@@ -2484,22 +2473,27 @@ function ledOff(n){
   });
   ledLit.delete(n);
 }
-/** Acende exatamente o conjunto de notas (apaga as que saíram). */
 function ledSetNotes(notes){
   if(!ledGuide||!midiOuts.length){ledAllOff();return}
   const want=new Set();
   (notes||[]).forEach(n=>{if(typeof n==="number"&&n>=0&&n<=127)want.add(n|0)});
   ledLit.forEach(n=>{if(!want.has(n))ledOff(n)});
-  want.forEach(n=>{if(!ledLit.has(n))ledOn(n,110)});
+  want.forEach(n=>{if(!ledLit.has(n))ledOn(n,100)});
 }
-/** Sincroniza LEDs com o passo atual da lição (notas ainda não acertadas). */
 function ledSyncStep(){
   if(!ledGuide||!midiOuts.length||!cur||!hint){ledAllOff();return}
-  if(cur.state!=="play"||cur.step>=cur.steps.length){ledAllOff();return}
+  if(cur.state!=="play"||cur.step>=(cur.steps?cur.steps.length:0)){ledAllOff();return}
   const st=cur.steps[cur.step]||[];
   const notes=[];
   st.forEach((x,i)=>{if(!(cur.got&&cur.got.includes(i)))notes.push(x.n)});
   ledSetNotes(notes);
+}
+/** Teste: acende Dó central por 1,2s nos canais de LED */
+function ledTest(){
+  if(!midiOuts.length){initMidi(true).then(()=>setTimeout(ledTest,400));return}
+  ledAllOff();
+  [60,64,67].forEach(n=>ledOn(n,110));
+  setTimeout(()=>{ledAllOff();if(cur&&cur.state==="play")ledSyncStep()},1200);
 }
 
 function refreshMidiPorts(){
@@ -2528,18 +2522,19 @@ function refreshMidiPorts(){
     let t="Teclado: "+(names.length?names.join(", "):(ledName||"MIDI"));
     if(cOut>0)t+=(ledGuide?" · 💡 LEDs ON":" · 💡 LEDs off");
     st.textContent=t;st.classList.add("on");keepAwake();
-    if(cOut>0){_ledMuted=false;ledMuteNavChannels();if(ledGuide)ledSyncStep()}
+    if(cOut>0&&ledGuide){try{ledSyncStep()}catch(e){}}
   }else{
     st.textContent="PC: Q=C3 · H=C4 (toque p/ MIDI)";st.classList.remove("on");
     midiOuts=[];ledAllOff();
   }
   // Atualiza botão de LEDs se existir
-  const lb=$("ledBtn");
+  const lb=$("ledBtn"),tb=$("ledTestBtn");
   if(lb){
     lb.style.display=cOut>0?"":"none";
     lb.textContent=ledGuide?"💡 LEDs: ON":"💡 LEDs: OFF";
     lb.className="pill"+(ledGuide?" on":"");
   }
+  if(tb)tb.style.display=cOut>0?"":"none";
 }
 
 function toggleLedGuide(){
@@ -4189,6 +4184,8 @@ try{
 
 $("midi").onclick=()=>{unlockAudio();initMidi(true)};
 const _ledBtn=$("ledBtn");if(_ledBtn)_ledBtn.onclick=()=>{unlockAudio();initMidi(true);toggleLedGuide()};
+const _ledTest=$("ledTestBtn");if(_ledTest)_ledTest.onclick=()=>{unlockAudio();initMidi(true).then?initMidi(true).then(()=>ledTest()):(initMidi(true),setTimeout(ledTest,500))};
+
 
 
 function decorateKeys(){document.querySelectorAll('#kb .k').forEach(k=>{if(k.querySelector('.fz'))return;
