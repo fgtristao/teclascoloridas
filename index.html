@@ -15,8 +15,6 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎹%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9565511965275839"
-     crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#090c14;--card:#111726;--ink:#f3f6fc;--mut:#9aa5bd;--line:#232d42;
@@ -639,9 +637,14 @@ footer .kb{
 }
 
 /* ===== Google AdSense ===== */
-.ad-wrap{margin:18px 0 8px;text-align:center;min-height:0}
-.ad-wrap .ad-label{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+#ad-host{width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box;padding:0 12px}
+.ad-wrap{width:100%;margin:14px auto 18px;text-align:center;min-height:0;box-sizing:border-box}
+.ad-wrap .ad-label{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
 .ad-wrap ins.adsbygoogle{display:block;width:100%;min-height:90px}
+.ad-test-preview{min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px;border:1px dashed #64748b;border-radius:12px;background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(245,158,11,.08));color:var(--ink);box-sizing:border-box}
+.ad-test-preview strong{font-size:13px;letter-spacing:.04em}
+.ad-test-preview span{font-size:12px;color:var(--mut)}
+@media(max-width:600px){#ad-host{padding:0 8px}.ad-wrap{margin:10px auto 12px}}
 
 /* ===== Modo lição mais intuitivo ===== */
 .instr{font-size:15.5px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border-left:4px solid var(--acc);margin:8px 0}
@@ -1002,6 +1005,136 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .kb .k.hint,.kb .k.on{box-shadow:inset -6px 0 0 rgba(0,0,0,.2),0 6px 0 rgba(0,0,0,.5),0 0 18px var(--nc)}
 .kb .k.on{--f:10px}
 </style>
+<style>
+@media (orientation:landscape) and (max-height:560px){
+  html:fullscreen body,html:fullscreen body.ls{position:fixed!important;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);width:auto!important;height:auto!important;max-height:none!important}
+  html:fullscreen body #pianoStack{padding:0 16px 16px!important}
+  html:fullscreen body #pianoStack #kb{padding:0!important;height:clamp(80px,26vh,140px)!important}
+}
+</style>
+
+<style>
+/* ===== AdSense: encaixe responsivo sem faixa vazia ===== */
+#ad-host{
+  min-width:0;
+  min-height:0;
+  align-self:stretch;
+  display:flow-root;
+  padding:0 10px;
+  overflow:visible;
+}
+.ad-wrap{
+  width:100%;
+  max-width:100%;
+  margin:6px auto 8px;
+  padding:0;
+  text-align:center;
+}
+.ad-wrap .ad-label{
+  margin:0 0 3px;
+  font-size:9px;
+  line-height:1.2;
+  letter-spacing:.07em;
+}
+.ad-wrap ins.adsbygoogle{
+  display:block;
+  width:100%;
+  min-height:50px;
+  max-width:100%;
+}
+.ad-test-preview{
+  width:100%;
+  min-height:74px;
+  padding:8px 10px;
+  gap:3px;
+  border-radius:10px;
+}
+.ad-test-preview strong{font-size:11px}
+.ad-test-preview span{font-size:10px;line-height:1.3}
+
+/* PC: anúncio fica no rodapé da coluna lateral, não depois do piano. */
+@media (min-width:900px) and (min-height:521px){
+  html body.ls{grid-template-rows:auto minmax(0,1fr) auto!important}
+  html body.ls main{grid-column:1!important;grid-row:2!important;min-height:0}
+  html body.ls footer{grid-column:2!important;grid-row:2!important;min-height:0}
+  html body.ls #ad-host{
+    grid-column:1!important;
+    grid-row:3!important;
+    width:100%;
+    max-width:none;
+    padding:0 10px 6px;
+    align-self:end;
+  }
+  html body.ls #ad-host .ad-wrap{max-width:430px;margin:4px auto 2px}
+  html body.ls #ad-host .ad-test-preview{min-height:66px}
+}
+
+/* Celular deitado: anúncio compacto na coluna do painel, abaixo do conteúdo;
+   nunca cria uma faixa horizontal sob o teclado. */
+@media (orientation:landscape) and (max-height:520px){
+  html body.ls{grid-template-rows:auto auto minmax(0,1fr) auto!important}
+  html body.ls #ad-host{
+    grid-column:1!important;
+    grid-row:4!important;
+    width:100%;
+    padding:0 8px 3px;
+    align-self:end;
+  }
+  html body.ls #ad-host .ad-wrap{margin:3px auto 2px}
+  html body.ls #ad-host .ad-test-preview{min-height:54px;padding:5px 7px}
+  html body.ls #ad-host .ad-test-preview span:last-child{display:none}
+}
+
+/* Celular em pé: banner fluido, baixo e centralizado entre conteúdo e teclado. */
+@media (max-width:899px) and (orientation:portrait){
+  html body #ad-host{width:100%;padding:0 8px;flex:none}
+  html body #ad-host .ad-wrap{margin:4px auto 6px;max-width:600px}
+  html body #ad-host .ad-test-preview{min-height:58px;padding:6px 8px}
+  html body #ad-host .ad-test-preview span:last-child{display:none}
+}
+</style>
+
+
+<style id="hide-kb-path">
+/* Oculta teclado na seleção de lições/músicas */
+html body:not(.ls):not(.mode-free) #pianoStack,
+html body:not(.ls):not(.mode-free) #kb,
+html body:not(.ls):not(.mode-free) .piano-stack,
+html body:not(.ls):not(.mode-free) .kb{
+  display:none !important;
+  height:0 !important;
+  min-height:0 !important;
+  max-height:0 !important;
+  overflow:hidden !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+html body:not(.ls):not(.mode-free) footer{
+  padding:0 !important;
+  border-top:0 !important;
+  min-height:0 !important;
+  height:auto !important;
+  background:transparent !important;
+}
+html body:not(.ls):not(.mode-free) footer > *:not(#ad-host){
+  display:none !important;
+}
+</style>
+
+
+<style id="ad-support-v2">
+#ad-host{transition:min-height .2s ease}
+#ad-host:not(.has-ad){min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+#ad-host.has-ad{min-height:0}
+body:not(.ls) #ad-host.has-ad .ad-wrap{margin:8px auto 10px;max-width:720px}
+/* Durante lição em paisagem baixa: anúncio nunca empurra o teclado */
+@media (orientation:landscape) and (max-height:560px){
+  html body.ls #ad-host.has-ad .ad-wrap{max-height:90px;overflow:hidden}
+}
+/* Evita faixa fantasma quando ins não preenche */
+.ad-wrap ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important;height:0!important;min-height:0!important}
+</style>
+
 </head>
 <body>
 
@@ -1139,7 +1272,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <li><b>Privacidade e progresso local:</b> seu progresso, estrelas, precisão e partituras importadas são salvos diretamente no navegador deste dispositivo (<code>localStorage</code>). Nenhum cadastro é obrigatório.</li>
           <li><b>Compatibilidade:</b> funciona em computadores, tablets e celulares. Para usar teclado MIDI USB, recomenda-se o <b>Google Chrome</b> em conexão segura (HTTPS).</li>
           <li><b>Atalhos no computador:</b> teclas <b>Z–M</b> tocam a oitava grave (mão esquerda), <b>A–K</b> tocam a oitava central (mão direita), <b>Espaço</b> pausa no modo Ritmo ou ativa o Sustain no modo Livre.</li>
-          <li><b>Apoio por publicidade:</b> para manter o programa gratuito, anúncios podem ser exibidos de forma moderada entre lições e músicas (a cada 3 lições ou 3 minutos).</li>
+          <li><b>Apoio por publicidade:</b> para manter o programa gratuito, um espaço de anúncio pode aparecer entre as atividades, após algumas lições ou alguns minutos de uso.</li>
         </ul>
       </div>
     </div>
@@ -1166,6 +1299,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="topbar-actions">
     <button class="pill" id="midi" type="button">PC: Q=C3 · H=C4</button>
     <button class="pill" id="ledBtn" type="button" title="Ligar/desligar LEDs. No Casio: MIDI In Navigate = Listen ou BothHand Off; canais 3 e 4 (ou 1). Clique direito ou segure para testar." style="display:none">💡 LEDs: ON</button>
+    <select class="pill" id="ledModeSel" aria-label="Modo das luzes" title="No LK-S250: MIDI IN Navigate = Listen, canal direito 4, esquerdo 3"><option value="auto">Luzes: automático</option><option value="casio">Luzes: Casio (canais 4 e 3)</option><option value="compat">Luzes: outros (1, 3 e 4)</option></select>
     <button class="pill" id="ledTestBtn" type="button" title="Testar LEDs (acende Dó–Mi–Sol)" style="display:none">💡 Teste</button>
     <button class="pill" id="metroBtn" type="button" title="Metrônomo">⏱ Metrônomo: OFF</button>
     <button class="pill" id="themeBtn" type="button" title="Alternar tema">🌓</button>
@@ -1189,6 +1323,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </header>
 <main id="main" aria-live="polite" aria-atomic="false"></main>
+<div id="ad-host" aria-live="polite"></div>
 <footer>
   <div class="sheet-box" id="sheetBox" style="display:none">
     <canvas class="sheet-canvas" id="sheetCanvas" aria-label="Partitura musical"></canvas>
@@ -1211,69 +1346,196 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </footer>
 <script>
-/* ===== Google AdSense ===== */
+/* ===== Google AdSense (SPA-friendly) =====
+   - Script pré-carregado após a 1ª interação
+   - Novo bloco a cada N lições ou intervalo de tempo (sem spam)
+   - Espaço colapsa se o anúncio não preencher
+   - Teste: ?adsTest=1 (prévia offline, sem pedido ao Google)
+*/
 const ADS={
   client:"ca-pub-9565511965275839",
-  slot:"5738782809", // bloco criado no AdSense
+  slot:"5738782809",
 };
-const AD_MIN_VISIBLE_MS=5000;
 const AD_EVERY_LESSONS=3;
 const AD_EVERY_MS=3*60*1000;
-let _adEl=null,_adLoaded=false,_adVisibleAt=0,_adHideTimer=null;
-let _adLessonsSince=0,_adLastShownAt=Date.now();
-function shouldShowAd(force=false){
-  if(force)return true;
-  if(_adLessonsSince>=AD_EVERY_LESSONS)return true;
-  if(Date.now()-_adLastShownAt>=AD_EVERY_MS)return true;
-  return false;
+const AD_MIN_REFRESH_MS=90*1000; // mínimo entre duas solicitações reais
+const ADS_TEST_MODE=(()=>{try{return new URLSearchParams(location.search).get("adsTest")==="1"}catch(e){return false}})();
+let _adEl=null,_adScriptRequested=false,_adSlotLive=false;
+let _adLessonsSince=0,_adLastShownAt=0,_adLastRequestAt=0,_adStatus="aguardando";
+let _adFillTimer=null,_adImpressionCount=0,_adSessionStart=Date.now();
+
+function adsEnabled(){
+  if(ADS_TEST_MODE)return false;
+  if(!/^ca-pub-\d{10,}$/.test(ADS.client))return false;
+  if(!/^\d+$/.test(ADS.slot)||ADS.slot==="0000000000")return false;
+  // HTTPS em produção; em HTTP local só o modo teste funciona
+  if(location.protocol!=="https:")return false;
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return false;
+  return true;
 }
-function adsEnabled(){return /^ca-pub-\d{10,}$/.test(ADS.client)&&/^\d+$/.test(ADS.slot)&&ADS.slot!=="0000000000"&&/^https?:$/.test(location.protocol)}
+function shouldShowAd(){
+  // 1ª impressão: após 1 lição concluída OU 2 min de sessão (não ao abrir)
+  if(_adImpressionCount===0){
+    return _adLessonsSince>=1 || (Date.now()-_adSessionStart)>=120*1000;
+  }
+  return _adLessonsSince>=AD_EVERY_LESSONS || Date.now()-_adLastShownAt>=AD_EVERY_MS;
+}
+function canRequestNewSlot(){
+  if(!_adSlotLive)return true;
+  return Date.now()-_adLastRequestAt>=AD_MIN_REFRESH_MS;
+}
 function loadAdsScript(){
-  if(_adLoaded||!adsEnabled())return;_adLoaded=true;
-  if(document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'))return;
-  const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";
-  sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS.client;
-  sc.onerror=()=>{if(_adEl)_adEl.style.display="none"};document.head.appendChild(sc);
+  if(_adScriptRequested)return;
+  if(!adsEnabled()&&!ADS_TEST_MODE)return;
+  if(ADS_TEST_MODE)return; // nunca carrega script no modo prévia
+  _adScriptRequested=true;
+  const existing=document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]');
+  if(existing){_adStatus=_adStatus==="aguardando"?"script-existente":_adStatus;return;}
+  const sc=document.createElement("script");
+  sc.async=true;sc.crossOrigin="anonymous";
+  sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(ADS.client);
+  sc.onload=()=>{_adStatus=_adStatus==="aguardando"||_adStatus==="script-solicitado"?"script-ok":_adStatus};
+  sc.onerror=()=>{
+    _adStatus="erro-script";
+    collapseAd("erro-script");
+  };
+  _adStatus="script-solicitado";
+  document.head.appendChild(sc);
 }
-function mountAd(container, force = false){
-  if(!container)return;
-  if(!adsEnabled())return;
-  if(!force&&!shouldShowAd()){
-    if(_adEl&&_adEl.style.display!=="none")hideAd();
+/** Pré-carrega o script do AdSense após a primeira interação (landing → app). */
+function prefetchAds(){
+  if(ADS_TEST_MODE||!adsEnabled())return;
+  loadAdsScript();
+}
+function collapseAd(reason){
+  const host=document.getElementById("ad-host");
+  if(_adEl){
+    try{_adEl.remove()}catch(e){}
+    _adEl=null;
+  }
+  _adSlotLive=false;
+  if(reason)_adStatus=reason;
+  if(host){host.classList.remove("has-ad");host.style.minHeight="0"}
+  if(_adFillTimer){clearTimeout(_adFillTimer);_adFillTimer=null}
+}
+function buildAdElement(){
+  const el=document.createElement("section");
+  el.className="ad-wrap";
+  el.setAttribute("aria-label","Publicidade");
+  el.innerHTML='<span class="ad-label">Publicidade</span>'+
+    '<ins class="adsbygoogle" style="display:block" data-ad-client="'+ADS.client+
+    '" data-ad-slot="'+ADS.slot+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+  return el;
+}
+function buildTestAd(){
+  const el=document.createElement("section");
+  el.className="ad-wrap";
+  el.setAttribute("aria-label","Prévia de anúncio");
+  el.innerHTML='<span class="ad-label">Publicidade · modo de teste</span>'+
+    '<div class="ad-test-preview"><strong>ESPAÇO RESERVADO PARA ANÚNCIO</strong>'+
+    '<span>Prévia offline — nenhum anúncio real foi solicitado ao Google.</span>'+
+    '<span>Para voltar ao normal, abra o endereço sem <b>?adsTest=1</b>.</span></div>';
+  return el;
+}
+function watchAdFill(el){
+  if(_adFillTimer)clearTimeout(_adFillTimer);
+  // Se em ~4s o ins continuar vazio/colapsado, some com o espaço
+  _adFillTimer=setTimeout(()=>{
+    try{
+      const ins=el&&el.querySelector("ins.adsbygoogle");
+      if(!ins)return;
+      const h=ins.offsetHeight||0;
+      const status=(ins.getAttribute("data-ad-status")||"").toLowerCase();
+      // AdSense marca data-ad-status="unfilled" quando não há criativo
+      if(status==="unfilled"||h<20){
+        collapseAd(status==="unfilled"?"sem-preenchimento":"slot-vazio");
+      }else{
+        _adStatus="preenchido";
+        const host=document.getElementById("ad-host");
+        if(host)host.classList.add("has-ad");
+      }
+    }catch(e){}
+  },4000);
+}
+function mountAd(container){
+  const host=document.getElementById("ad-host");
+  if(!host)return;
+
+  // Prévia visual isolada
+  if(ADS_TEST_MODE){
+    if(!_adEl||!_adEl.isConnected){
+      collapseAd();
+      _adEl=buildTestAd();
+      host.appendChild(_adEl);
+      host.classList.add("has-ad");
+      _adStatus="teste";
+    }
     return;
   }
-  if(_adHideTimer){clearTimeout(_adHideTimer);_adHideTimer=null;}
-  if(!_adEl){_adEl=document.createElement("div");_adEl.className="ad-wrap";_adEl.setAttribute("aria-label","Publicidade");}
-  // o bloco precisa estar na página antes do push(), senão o AdSense não o encontra
-  const wasHidden=_adEl.style.display==="none"||!_adEl.isConnected;
-  container.appendChild(_adEl);_adEl.style.display="";
-  if(wasHidden){
-    loadAdsScript();_adEl.innerHTML='<span class="ad-label">Publicidade</span><ins class="adsbygoogle" data-ad-client="'+ADS.client+'" data-ad-slot="'+ADS.slot+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
-    try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+
+  if(!adsEnabled()){
+    // mantém host limpo fora de produção
+    if(!_adSlotLive)collapseAd("desabilitado");
+    return;
   }
-  if(!_adVisibleAt)_adVisibleAt=Date.now();
-  if(wasHidden){
-    _adLessonsSince=0;
-    _adLastShownAt=Date.now();
+
+  // Já há um bloco ao vivo e ainda não é hora de trocar: só garante que está no DOM
+  if(_adSlotLive&&_adEl&&!shouldShowAd()){
+    if(!_adEl.isConnected)host.appendChild(_adEl);
+    return;
+  }
+
+  // Hora de mostrar / renovar
+  if(!shouldShowAd())return;
+  if(!canRequestNewSlot()&&_adSlotLive){
+    if(_adEl&&!_adEl.isConnected)host.appendChild(_adEl);
+    return;
+  }
+
+  // Remove bloco anterior antes de solicitar outro (SPA)
+  if(_adEl){
+    try{_adEl.remove()}catch(e){}
+    _adEl=null;
+    _adSlotLive=false;
+  }
+
+  _adEl=buildAdElement();
+  host.appendChild(_adEl);
+  host.classList.add("has-ad");
+
+  _adSlotLive=true;
+  _adLastRequestAt=Date.now();
+  _adLastShownAt=Date.now();
+  _adLessonsSince=0;
+  _adImpressionCount++;
+  _adStatus="solicitado";
+
+  loadAdsScript();
+  try{
+    (window.adsbygoogle=window.adsbygoogle||[]).push({});
+    watchAdFill(_adEl);
+  }catch(err){
+    _adStatus="erro-push";
+    console.warn("AdSense não aceitou a solicitação do bloco:",err);
+    collapseAd("erro-push");
   }
 }
-function hideAd(force=false){
-  if(!_adEl||_adEl.style.display==="none")return;
-  if(_adHideTimer){clearTimeout(_adHideTimer);_adHideTimer=null;}
-  const now=Date.now();
-  const elapsed=_adVisibleAt?(now-_adVisibleAt):AD_MIN_VISIBLE_MS;
-  const remaining=AD_MIN_VISIBLE_MS-elapsed;
-  const doHide=()=>{
-    _adHideTimer=null;
-    if(_adEl&&_adEl.style.display!=="none"){
-      _adEl.style.display="none";
-    }
+/** Compat: não remove um anúncio já preenchido (evita layout shift). */
+function hideAd(){
+  // Intencionalmente no-op para slots já solicitados.
+  // Use collapseAd() só em erros / unfilled.
+}
+function getAdsDiagnostics(){
+  return {
+    testMode:ADS_TEST_MODE,
+    enabled:adsEnabled(),
+    status:_adStatus,
+    lessonsSinceAd:_adLessonsSince,
+    impressions:_adImpressionCount,
+    slotLive:_adSlotLive,
+    lastShownAt:_adLastShownAt,
+    lastRequestAt:_adLastRequestAt
   };
-  if(!force&&remaining>0){
-    _adHideTimer=setTimeout(doHide,remaining);
-  }else{
-    doHide();
-  }
 }
 const P=s=>{
   const source=String(s||"").trim();
@@ -1478,6 +1740,30 @@ function persist(){try{localStorage.setItem("domaior2",JSON.stringify(save))}cat
     const arr=LEVELS[lvl].l;let idx=arr.findIndex(x=>x.t===after);idx=idx>=0?idx+1:arr.length;
     arr.splice(idx,0,l);
   });
+})();
+/* Revisão das lições: ids fixados antes de mexer, para não perder o progresso salvo */
+(()=>{
+  LEVELS.forEach((v,i)=>{let n=0;v.l.forEach(x=>{x.id=x.id||(i+"-"+(n++))})});
+  const cut=[["Subindo devagar","Repetindo notas","Cinco dedos ida e volta"],
+    ["Subindo devagar","Repetindo notas","Cinco dedos ida e volta","Saltos e ritmo"],
+    ["Revisando a direita","Revisando a esquerda","Ode à Alegria ×2"]];
+  LEVELS.forEach((v,i)=>{v.l=v.l.filter(x=>!(cut[i]||[]).includes(x.t)&&x.t!=="Quinta Sinfonia ×2")});
+  const add=(u,after,id,t,p,tip,s)=>{const a=LEVELS[u].l,k=a.findIndex(x=>x.t===after);a.splice(k<0?a.length:k+1,0,{id,t,p,tip,s})};
+  const D="Canção tradicional · mão direita";
+  add(0,"Os cinco dedos","n-mary","Mary Had a Little Lamb",D,"Primeira canção: conte 2 tempos nas notas longas.",
+    "64d3 62d2 60d1 62d2 64d3 64d3 64d3*2 62d2 62d2 62d2*2 64d3 67d5 67d5*2 64d3 62d2 60d1 62d2 64d3 64d3 64d3 64d3 62d2 62d2 64d3 62d2 60d1*4");
+  add(0,"Pulando uma nota","n-lune","Au Clair de la Lune",D,"Habilidade nova: frases. Respire (levante o pulso) ao fim de cada uma.",
+    "60d1 60d1 60d1 62d2 64d3*2 62d2*2 60d1 64d3 62d2 62d2 60d1*4");
+  add(0,"Saltos e ritmo","n-jingle","Jingle Bells (refrão)",D,"Habilidade nova: nota pontuada seguida de colcheia (tempo e meio + meio).",
+    "64d3 64d3 64d3*2 64d3 64d3 64d3*2 64d3 67d5 60d1*1.5 62d2*0.5 64d3*4 65d4 65d4 65d4*1.5 65d4*0.5 65d4 64d3 64d3 64d3*0.5 64d3*0.5 64d3 62d2 62d2 64d3 62d2*2 67d5*2");
+  add(0,"Ode à Alegria (direita)","n-sol","Nova posição: Sol","Mão direita · Sol4 a Ré5","Habilidade nova: mude a mão inteira, com o polegar no Sol4.",
+    "67d1 69d2 71d3 72d4 74d5 72d4 71d3 69d2 67d1 71d3 69d2 72d4 71d3 74d5 67d1*2");
+  add(0,"Nova posição: Sol","n-jacques","Frère Jacques","Canção tradicional · mudança de posição","Habilidade nova: abra o mindinho até o Lá e, no fim, desça o polegar ao Sol grave.",
+    "60d1 62d2 64d3 60d1 60d1 62d2 64d3 60d1 64d3 65d4 67d5*2 64d3 65d4 67d5*2 67d4*0.5 69d5*0.5 67d4*0.5 65d3*0.5 64d2 60d1 67d4*0.5 69d5*0.5 67d4*0.5 65d3*0.5 64d2 60d1 60d2 55d1 60d2*2 60d2 55d1 60d2*2");
+  add(2,"Melodia + baixo","n-lune2","Au Clair com baixo","Duas mãos","Habilidade nova: a esquerda marca só o começo de cada compasso.",
+    "60d1+48e5 60d1 60d1 62d2 64d3*2+55e1 62d2*2 60d1+48e5 64d3 62d2+55e1 62d2 60d1*4+48e5*4");
+  add(2,"Terceiras juntas","n-saints","When the Saints","Canção tradicional · duas mãos","Habilidade nova: entrar antes do tempo forte e apoiar no baixo.",
+    "60d1 64d3 65d4 67d5*4+48e5*4 60d1 64d3 65d4 67d5*4+48e5*4 60d1 64d3 65d4 67d5*2+48e5*2 64d3*2 60d1*2+48e5*2 64d3*2 62d2*4+55e1*4");
 })();
 const flat=[];LEVELS.forEach((v,i)=>{let legacy=0;v.l.forEach((x,j)=>flat.push({i,j,id:x.id||(i+"-"+(legacy++)),lvlTip:v.tip||"",...x}))});
 
@@ -2371,6 +2657,7 @@ function press(n,v=.8){
 }
 function release(n){
   activeNotes.delete(n);
+  setTimeout(()=>{try{if(cur&&cur.state==="play"&&!activeNotes.has(n))ledBlink(n,20)}catch(e){}},30);
   if(cur&&cur.holds&&cur.holds.length)checkHoldRelease(n);
   releaseTone(n);
   const k=keyEl(n);if(k)k.classList.remove("on");
@@ -2417,6 +2704,76 @@ try{const v=localStorage.getItem("tc-led-guide");if(v==="0")ledGuide=false;if(v=
 let LED_CHS=[0,2,3];
 const ledLit=new Set();
 let midiOuts=[];
+let midiInCount=0; // teclados MIDI de entrada conectados (não só LEDs/out)
+/* Faixa do teclado MIDI físico (ex.: 61 teclas = C2–C7 = 36–96) */
+let midiKbLo=null, midiKbHi=null, midiKbKeys=0;
+let midiSeenLo=127, midiSeenHi=0; // notas realmente tocadas (refina a faixa)
+
+// Presets comuns por número de teclas (MIDI note numbers)
+const MIDI_KB_PRESETS={
+  25:{lo:48,hi:72},   // C3–C5
+  32:{lo:48,hi:79},   // C3–G5
+  37:{lo:48,hi:84},   // C3–C6
+  49:{lo:36,hi:84},   // C2–C6
+  61:{lo:36,hi:96},   // C2–C7 (padrão Yamaha/Casio/Roland 61)
+  76:{lo:28,hi:103},  // E1–G7
+  88:{lo:21,hi:108}   // A0–C8
+};
+
+function detectMidiKeyCount(name){
+  const s=String(name||"").toLowerCase();
+  // padrões explícitos no nome do dispositivo
+  const m=s.match(/\b(88|76|61|49|37|32|25)\b/);
+  if(m)return +m[1];
+  // modelos conhecidos de 61 teclas
+  if(/lk-?s250|lk-?s280|ct-?s1|ct-?s200|ct-?s300|ct-?x700|psr-?e\d|np-?12|np-?15|fp-?10|fp-?30|p-?45|p-?71|p-?125|go:keys|go keys|mkii?\b.*61|61.?key/i.test(s))return 61;
+  if(/88.?key|fp-?90|p-?515|clp-|yus|grand/i.test(s))return 88;
+  return 0;
+}
+
+function applyMidiKbRange(keys,lo,hi){
+  const prevLo=midiKbLo,prevHi=midiKbHi;
+  if(keys&&MIDI_KB_PRESETS[keys]){
+    midiKbKeys=keys;
+    midiKbLo=MIDI_KB_PRESETS[keys].lo;
+    midiKbHi=MIDI_KB_PRESETS[keys].hi;
+  }else if(typeof lo==="number"&&typeof hi==="number"&&hi>lo){
+    midiKbLo=lo;midiKbHi=hi;
+    midiKbKeys=hi-lo+1;
+  }
+  if(midiKbLo!==prevLo||midiKbHi!==prevHi){
+    try{if(typeof layoutKb==="function")layoutKb()}catch(e){}
+  }
+}
+
+function noteMidiRange(n){
+  // Aprende a faixa real enquanto o usuário toca (útil se o nome do dispositivo não indicar o tamanho)
+  if(typeof n!=="number"||n<0||n>127)return;
+  let changed=false;
+  if(n<midiSeenLo){midiSeenLo=n;changed=true}
+  if(n>midiSeenHi){midiSeenHi=n;changed=true}
+  if(!changed)return;
+  // Se ainda não sabemos o tamanho, infere por faixa observada
+  if(!midiKbKeys||!midiKbLo){
+    const span=midiSeenHi-midiSeenLo+1;
+    // quando já cobriu quase 61 teclas, assume 61
+    if(span>=50&&span<=65)applyMidiKbRange(61);
+    else if(span>=70&&span<=80)applyMidiKbRange(76);
+    else if(span>=80)applyMidiKbRange(88);
+    else if(span>=40&&span<=55)applyMidiKbRange(49);
+  }else{
+    // Expande a janela visual se tocar fora do preset (ex.: teclado 61 com oitava deslocada)
+    if(n<midiKbLo||n>midiKbHi){
+      const lo=Math.min(midiKbLo,midiSeenLo);
+      const hi=Math.max(midiKbHi,midiSeenHi);
+      // alinha em Dó nas extremidades quando possível
+      let a=lo,b=hi;
+      while(a>21&&a%12!==0)a--;
+      while(b<108&&b%12!==0)b++;
+      applyMidiKbRange(0,Math.max(21,a),Math.min(108,b));
+    }
+  }
+}
 
 async function keepAwake(){
   try{if("wakeLock" in navigator&&!wakeLock&&document.visibilityState==="visible"){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}
@@ -2426,7 +2783,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function onMidi(m){
   const d=m.data;if(!d||d.length<2)return;
   const c=d[0]&0xf0,n=d[1],v=d.length>2?d[2]:0;
-  if(c===0x90&&v>0)press(n,v/127);
+  if(c===0x90&&v>0){noteMidiRange(n);press(n,v/127)}
   else if(c===0x80||(c===0x90&&v===0))release(n);
   else if(c===0xB0&&n===64)setSustain(v>=64);
 }
@@ -2440,73 +2797,76 @@ function midiSend(bytes){
   return ok;
 }
 function ledHasOut(){return midiOuts.length>0}
-function ledAllOff(){
-  if(!midiOuts.length){ledLit.clear();return}
-  // Note Off em todos os canais + All Notes Off
-  for(let ch=0;ch<16;ch++){
-    midiSend([0xB0|ch,123,0]);
-  }
-  ledLit.forEach(n=>{
-    LED_CHS.forEach(ch=>{
-      midiSend([0x80|ch,n&127,64]);
-      midiSend([0x90|ch,n&127,0]);
-    });
-  });
-  ledLit.clear();
+/* Casio LK (LK-S250): direita = canal 4, esquerda = canal 3. "auto" usa isso se a saída for Casio. */
+let ledMode="auto";
+try{ledMode=localStorage.getItem("tc-led-mode")||"auto"}catch(e){}
+let ledStepKey="",ledTimers=new Map();
+const ledIsCasio=()=>midiOuts.some(o=>/casio/i.test(o.name||""));
+function ledFold(n){n=n&127;while(n<36)n+=12;while(n>96)n-=12;return n} /* 61 teclas: Dó2 a Dó7 */
+function ledChs(hand){
+  if(ledMode==="compat"||(ledMode==="auto"&&!ledIsCasio()))return LED_CHS;
+  return [hand==="e"?2:3];
 }
-function ledOn(n,vel=100){
+const ledState=new Map(); /* tecla -> {chs, vel} */
+function ledRaw(n,st,on){st.chs.forEach(ch=>midiSend(on?[0x90|ch,n,st.vel]:[0x80|ch,n,0]))}
+function ledCancel(n){clearTimeout(ledTimers.get(n));ledTimers.delete(n)}
+function ledOn(n,vel=100,hand){
   if(!ledGuide||!midiOuts.length)return;
-  n=n&127;
-  const v=Math.max(1,Math.min(127,vel|0));
-  LED_CHS.forEach(ch=>{
-    // Note On padrão (como Synthesia Channel 3 / navigate)
-    midiSend([0x90|ch,n,v]);
-  });
-  ledLit.add(n);
+  n=ledFold(n);ledCancel(n);
+  const old=ledState.get(n);if(old)ledRaw(n,old,false);
+  const st={chs:ledChs(hand),vel:Math.max(1,Math.min(127,vel|0))};
+  ledState.set(n,st);ledLit.add(n);ledRaw(n,st,true);
 }
 function ledOff(n){
-  if(!midiOuts.length)return;
-  n=n&127;
-  LED_CHS.forEach(ch=>{
-    midiSend([0x80|ch,n,64]);
-    midiSend([0x90|ch,n,0]);
-  });
-  ledLit.delete(n);
+  n=ledFold(n);ledCancel(n);
+  const st=ledState.get(n);if(st)ledRaw(n,st,false);
+  ledState.delete(n);ledLit.delete(n);
 }
-function ledSetNotes(notes){
-  if(!ledGuide||!midiOuts.length){ledAllOff();return}
-  const want=new Set();
-  (notes||[]).forEach(n=>{if(typeof n==="number"&&n>=0&&n<=127)want.add(n|0)});
-  ledLit.forEach(n=>{if(!want.has(n))ledOff(n)});
-  want.forEach(n=>{if(!ledLit.has(n))ledOn(n,100)});
+/* apaga e reacende: nota repetida pisca, e a luz volta depois que a tecla é solta */
+function ledBlink(n,ms=90){
+  n=ledFold(n);const st=ledState.get(n);if(!st)return;
+  ledCancel(n);ledRaw(n,st,false);
+  ledTimers.set(n,setTimeout(()=>{ledTimers.delete(n);if(ledState.get(n)===st)ledRaw(n,st,true)},ms));
+}
+function ledAllOff(){
+  [...ledState.keys()].forEach(ledOff);
+  ledTimers.forEach(clearTimeout);ledTimers.clear();ledStepKey="";
+  [0,2,3].forEach(ch=>midiSend([0xB0|ch,123,0]));
 }
 function ledSyncStep(){
-  if(!ledGuide||!midiOuts.length||!cur||!hint){ledAllOff();return}
-  if(cur.state!=="play"||cur.step>=(cur.steps?cur.steps.length:0)){ledAllOff();return}
-  const st=cur.steps[cur.step]||[];
-  const notes=[];
-  st.forEach((x,i)=>{if(!(cur.got&&cur.got.includes(i)))notes.push(x.n)});
-  ledSetNotes(notes);
+  if(!ledGuide||!midiOuts.length||!cur||!hint||cur.state!=="play"||!cur.steps||cur.step>=cur.steps.length){ledAllOff();return}
+  const want=new Map();
+  (cur.steps[cur.step]||[]).forEach((x,i)=>{if(!(cur.got&&cur.got.includes(i)))want.set(ledFold(x.n),x.h||x.d||x.hand)});
+  const key=cur.id+":"+cur.step,novo=key!==ledStepKey;ledStepKey=key;
+  [...ledState.keys()].forEach(n=>{if(!want.has(n))ledOff(n)});
+  want.forEach((hand,n)=>{if(!ledState.has(n))ledOn(n,100,hand);else if(novo)ledBlink(n)});
 }
-/** Teste: acende Dó central por 1,2s nos canais de LED */
+/** Teste: mão direita (Dó Mi Sol) e depois mão esquerda (Dó grave) */
 function ledTest(){
-  if(!midiOuts.length){initMidi(true).then(()=>setTimeout(ledTest,400));return}
+  if(!midiOuts.length){initMidi(true).then(()=>{if(midiOuts.length)ledTest()});return}
   ledAllOff();
-  [60,64,67].forEach(n=>ledOn(n,110));
-  setTimeout(()=>{ledAllOff();if(cur&&cur.state==="play")ledSyncStep()},1200);
+  [60,64,67].forEach(n=>ledOn(n,100,"d"));
+  setTimeout(()=>{ledAllOff();ledOn(48,100,"e")},1200);
+  setTimeout(()=>{ledAllOff();if(cur&&cur.state==="play")ledSyncStep()},2400);
 }
+addEventListener("pagehide",()=>{try{ledAllOff()}catch(e){}});
 
 function refreshMidiPorts(){
   const st=$("midi");
   if(!midiAccess)return;
   let cIn=0;const names=[];
+  let detectedKeys=0;
   midiAccess.inputs.forEach(i=>{
     if(i.state==="connected"){
       i.onmidimessage=onMidi;
       if(i.open)i.open().catch(()=>{});
       cIn++;names.push(i.name||"MIDI USB");
+      const k=detectMidiKeyCount(i.name);
+      if(k&&(!detectedKeys||k>detectedKeys))detectedKeys=k;
     }
   });
+  const hadMidiIn=midiInCount>0;
+  midiInCount=cIn;
   midiOuts=[];
   let cOut=0,ledName="";
   midiAccess.outputs.forEach(o=>{
@@ -2515,11 +2875,29 @@ function refreshMidiPorts(){
       midiOuts.push(o);cOut++;
       const nm=(o.name||"").toLowerCase();
       if(/casio|lk-|lk |ct-s|illuminat|key.?light|navigate/i.test(nm)||!ledName)ledName=o.name||"MIDI Out";
+      // alguns dispositivos só expõem o tamanho no nome da saída
+      const k=detectMidiKeyCount(o.name);
+      if(k&&(!detectedKeys||k>detectedKeys))detectedKeys=k;
     }
   });
+  const casio=midiOuts.filter(o=>/casio/i.test(o.name||""));if(casio.length){midiOuts=casio;ledName=casio[0].name}
+
+  // Ajusta faixa do layout ao tamanho do teclado físico
+  if(cIn>0){
+    if(detectedKeys)applyMidiKbRange(detectedKeys);
+    else if(!midiKbLo){
+      // padrão seguro para a maioria dos controladores/teclados de estudo: 61 teclas (C2–C7)
+      applyMidiKbRange(61);
+    }
+  }else{
+    midiKbLo=null;midiKbHi=null;midiKbKeys=0;
+    midiSeenLo=127;midiSeenHi=0;
+  }
+
   st.classList.remove("warn");
   if(cIn>0||cOut>0){
     let t="Teclado: "+(names.length?names.join(", "):(ledName||"MIDI"));
+    if(midiKbKeys)t+=" · "+midiKbKeys+" teclas";
     if(cOut>0)t+=(ledGuide?" · 💡 LEDs ON":" · 💡 LEDs off");
     st.textContent=t;st.classList.add("on");keepAwake();
     if(cOut>0&&ledGuide){try{ledSyncStep()}catch(e){}}
@@ -2535,6 +2913,11 @@ function refreshMidiPorts(){
     lb.className="pill"+(ledGuide?" on":"");
   }
   if(tb)tb.style.display=cOut>0?"":"none";
+  // Sem teclado MIDI de entrada: mantém o teclado virtual nas oitavas mapeadas (C3–C5)
+  // Com MIDI: layoutKb já é chamado por applyMidiKbRange; garante redesenho ao desconectar
+  if(hadMidiIn!==(midiInCount>0)){
+    try{if(typeof layoutKb==="function")layoutKb()}catch(e){}
+  }
 }
 
 function toggleLedGuide(){
@@ -2576,7 +2959,7 @@ function previewPlay(steps,bpm,onDone){
     const d=Math.max(0.25,...st.map(x=>x.dur||1))*beat;
     const t0=acc;const ids=st.map(()=>++uid);
     demoTimers.push(setTimeout(()=>st.forEach((x,k)=>{
-      voiceId[x.n]=ids[k];tone(x.n,.72);flash(x.n,"on");try{ledOn(x.n)}catch(e){}
+      voiceId[x.n]=ids[k];tone(x.n,.72);flash(x.n,"on");try{ledOn(x.n,100,x.h||x.d||x.hand)}catch(e){}
     }),t0));
     st.forEach((x,k)=>{
       const L=(x.len||x.dur||1)*beat*0.95;
@@ -2817,7 +3200,7 @@ function listen(){
     const d=Math.max(...st.map(x=>x.dur||1))*beat;
     const t0=acc;
     const ids=st.map(()=>++uid);
-    demoTimers.push(setTimeout(()=>st.forEach((x,k)=>{voiceId[x.n]=ids[k];tone(x.n,.7);flash(x.n,"on");spawnSparks(x.n,noteStyle(x.n).hex,6);try{ledOn(x.n)}catch(e){}}),t0));
+    demoTimers.push(setTimeout(()=>st.forEach((x,k)=>{voiceId[x.n]=ids[k];tone(x.n,.7);flash(x.n,"on");spawnSparks(x.n,noteStyle(x.n).hex,6);try{ledOn(x.n,100,x.h||x.d||x.hand)}catch(e){}}),t0));
     st.forEach((x,k)=>{
       const L=(x.len||x.dur||1)*beat*0.96;
       demoTimers.push(setTimeout(()=>{if(voiceId[x.n]===ids[k]){releaseTone(x.n,true);try{ledOff(x.n)}catch(e){}}},t0+L));
@@ -2878,7 +3261,8 @@ function drawFreePanel(){
 
 function drawPath(){
   stopDemo();setMusicPausedForCountdown(false);clearHolds();cur=null;
-  document.body.classList.remove("ls","view-sheet","view-hw","view-both");try{ledAllOff()}catch(e){}$("hw").style.display="none";const _hs=$("hwStage");if(_hs)_hs.style.display="none";const _tn=$("trackNav");if(_tn)_tn.innerHTML="";const _hb=$("hitBand");if(_hb){_hb.className="hit-band";const _hm=$("hitBandMarks");if(_hm)_hm.innerHTML=""}$("sheetBox").style.display="none";showHint();
+  document.body.classList.remove("ls","view-sheet","view-hw","view-both");document.body.classList.toggle("mode-free",appMode==="free");try{ledAllOff()}catch(e){}$("hw").style.display="none";const _hs=$("hwStage");if(_hs)_hs.style.display="none";const _tn=$("trackNav");if(_tn)_tn.innerHTML="";const _hb=$("hitBand");if(_hb){_hb.className="hit-band";const _hm=$("hitBandMarks");if(_hm)_hm.innerHTML=""}$("sheetBox").style.display="none";showHint();
+  (function(){const ps=$("pianoStack"),ft=document.querySelector("footer");if(appMode==="free"){if(ps){ps.style.display="";ps.style.visibility=""}if(ft)ft.style.padding=""}else{if(ps){ps.style.display="none";ps.style.visibility="hidden"}if(ft){ft.style.padding="0";ft.style.borderTop="0"}}})();
   if(appMode==="free"){drawFreePanel();return}
   const m=$("main");
   const tabs='<div class="row" style="justify-content:center;margin:0 0 14px;gap:8px">'+
@@ -3285,7 +3669,7 @@ function showLevelBridge(info){
   stopDemo();
   cur={...info.next, steps:P(info.next.s), step:0, got:[], errors:0, hits:0, combo:0, maxCombo:0,
     state:"bridge", msg:"", isMusic:false, startedAt:performance.now()};
-  document.body.classList.add("ls");
+  document.body.classList.add("ls");document.body.classList.remove("mode-free");
   $("hw").style.display="none";
   const hs=$("hwStage");if(hs)hs.style.display="none";
   $("sheetBox").style.display="none";
@@ -3322,7 +3706,7 @@ function showLevelBridge(info){
 
 
 function drawLesson(){
-  const m=$("main");const c=cur;document.body.classList.add("ls");
+  const m=$("main");const c=cur;document.body.classList.add("ls");document.body.classList.remove("mode-free");const _ps=$("pianoStack");if(_ps){_ps.style.display="";_ps.style.visibility=""}const _ft=document.querySelector("footer");if(_ft){_ft.style.padding="";_ft.style.borderTop=""};
   if(c.state!=="win")hideAd();
   clampViewMode();
   document.body.classList.toggle("view-sheet", viewMode==="sheet");
@@ -4183,6 +4567,7 @@ try{
 }catch(x){fsBtn.textContent="Tela cheia indisponível"}};
 
 $("midi").onclick=()=>{unlockAudio();initMidi(true)};
+const _lm=$("ledModeSel");if(_lm){_lm.value=ledMode;_lm.onchange=()=>{ledAllOff();ledMode=_lm.value;try{localStorage.setItem("tc-led-mode",ledMode)}catch(e){}ledSyncStep()}}
 const _ledBtn=$("ledBtn");if(_ledBtn)_ledBtn.onclick=()=>{unlockAudio();initMidi(true);toggleLedGuide()};
 const _ledTest=$("ledTestBtn");if(_ledTest)_ledTest.onclick=()=>{unlockAudio();initMidi(true).then?initMidi(true).then(()=>ledTest()):(initMidi(true),setTimeout(ledTest,500))};
 
@@ -4192,34 +4577,52 @@ function decorateKeys(){document.querySelectorAll('#kb .k').forEach(k=>{if(k.que
 const f=document.createElement('i');f.className='fz';k.appendChild(f);
 if(k.classList.contains('b'))['sl','sr'].forEach(c=>{const e=document.createElement('i');e.className=c;k.appendChild(e)})})}
 function layoutKb(){
-  // Teclado FIXO na faixa padrão C3–C5 (48–72): mão e Dó central não saltam de lugar.
-  // Só amplia se a lição/peça tiver notas fora dessa janela; nunca encolhe.
+  // Sem MIDI: teclado virtual fixo em C3–C5 (oitavas mapeadas no PC/toque).
+  // Com MIDI: adapta à faixa do teclado físico (ex.: 61 teclas → C2–C7 = 36–96).
+  // A lição pode ampliar dentro da faixa do hardware; fora disso só se o MIDI observar notas extras.
   const bl=n=>[1,3,6,8,10].includes(n%12);
-  const FIXED_LO=48, FIXED_HI=72; // C3 .. C5
+  const FIXED_LO=48, FIXED_HI=72; // C3 .. C5 (toque / teclado do PC)
   let lo=FIXED_LO, hi=FIXED_HI;
-  if(cur&&cur.steps&&cur.steps.length){
-    let mn=127,mx=0;
-    cur.steps.forEach(st=>st.forEach(x=>{
-      if(typeof x.n==="number"&&!Number.isNaN(x.n)){mn=Math.min(mn,x.n);mx=Math.max(mx,x.n)}
-    }));
-    if(mn<=mx){
-      if(mn<lo){
-        // desce até a nota mais grave (alinha em tecla branca)
-        lo=bl(mn)?mn-1:mn;
-        if(lo%12!==0 && lo%12!==5){ // prefere começar em Dó ou Fá
-          while(lo>21 && lo%12!==0)lo--;
-        }
-      }
-      if(mx>hi){
-        hi=bl(mx)?mx+1:mx;
-        // garante pelo menos 2 oitavas de largura visual
-        if(hi-lo<24)hi=lo+24;
-      }
-      // limita extremos do piano
-      lo=Math.max(24,Math.min(lo,84));
-      hi=Math.max(lo+12,Math.min(hi,96));
+  const hasMidi=typeof midiInCount==="number"&&midiInCount>0;
+
+  if(hasMidi){
+    // Base = faixa do teclado físico (61 teclas → 36–96, etc.)
+    if(typeof midiKbLo==="number"&&typeof midiKbHi==="number"&&midiKbHi>midiKbLo){
+      lo=midiKbLo;
+      hi=midiKbHi;
+    }else{
+      // fallback 61 teclas até detectar
+      lo=36;hi=96;
     }
+    // Se a lição/peça tiver notas nessa faixa, garante que estejam visíveis
+    // (em teclado 61 inteiro já cobrem; em faixas menores, amplia até o hardware)
+    if(cur&&cur.steps&&cur.steps.length){
+      let mn=127,mx=0;
+      cur.steps.forEach(st=>st.forEach(x=>{
+        if(typeof x.n==="number"&&!Number.isNaN(x.n)){mn=Math.min(mn,x.n);mx=Math.max(mx,x.n)}
+      }));
+      if(mn<=mx){
+        // inclui notas da peça, mas não ultrapassa o hardware conhecido (salvo margem mínima)
+        const hardLo=typeof midiKbLo==="number"?midiKbLo:21;
+        const hardHi=typeof midiKbHi==="number"?midiKbHi:108;
+        if(mn<lo){
+          let a=bl(mn)?mn-1:mn;
+          if(a%12!==0 && a%12!==5){while(a>21 && a%12!==0)a--}
+          lo=Math.max(hardLo,Math.min(a,lo));
+          // se a nota da peça está abaixo do hardware, ainda mostra (usuário pode ter oitava deslocada)
+          if(mn<hardLo)lo=Math.min(lo,bl(mn)?mn-1:mn);
+        }
+        if(mx>hi){
+          let b=bl(mx)?mx+1:mx;
+          hi=Math.min(Math.max(b,hi),Math.max(hardHi,mx));
+        }
+        if(hi-lo<24)hi=Math.min(108,lo+24);
+      }
+    }
+    lo=Math.max(21,Math.min(lo,96));
+    hi=Math.max(lo+12,Math.min(hi,108));
   }
+  // sem MIDI: nunca sai de C3–C5
   if(lo===LO&&hi===HI)return;
   buildKb(lo,hi);
   decorateKeys();
@@ -4320,6 +4723,7 @@ drawPath();initMidi(false);
   function openApp(){
     lp.classList.add("hidden");
     try{unlockAudio()}catch(e){}
+    try{prefetchAds()}catch(e){}
     requestAnimationFrame(()=>{layoutKb();drawSheet();tiltKb()});
   }
   ["lpStartTop","lpStartHero","lpStartBottom"].forEach(id=>{
