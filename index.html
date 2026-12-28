@@ -1137,6 +1137,77 @@ body:not(.ls) #ad-host.has-ad .ad-wrap{margin:8px auto 10px;max-width:720px}
 .ad-wrap ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important;height:0!important;min-height:0!important}
 </style>
 
+
+<style>
+/* ===== Alinhamento definitivo: pista 3D, faixa de toque e teclado ===== */
+/* Os três elementos usam a mesma caixa horizontal; isso mantém cada coluna
+   da pista exatamente sobre a tecla correspondente, inclusive após resize. */
+body.ls .piano-stack,
+body.ls .hw-stage,
+body.ls .hit-band,
+body.ls .kb {
+  box-sizing:border-box !important;
+}
+body.ls .hw-stage .hw {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+}
+body.ls .piano-stack .kb,
+body.ls .piano-stack .hit-band {
+  width:100% !important;
+  max-width:none !important;
+}
+body.ls .hit-band-track { width:100%; }
+
+/* Em celular deitado, a pista e o teclado ficam com a mesma largura total.
+   Antes a pista ocupava só a coluna direita, enquanto o teclado atravessava
+   a tela inteira, deslocando horizontalmente as notas em relação às teclas. */
+@media (orientation:landscape) and (max-height:520px) {
+  body.ls .hw-stage {
+    grid-column:1 / -1 !important;
+    grid-row:2 / 4 !important;
+    width:100% !important;
+    max-width:none !important;
+    padding:6px 8px 0 !important;
+    margin:0 !important;
+    box-sizing:border-box !important;
+  }
+  body.ls .piano-stack {
+    grid-column:1 / -1 !important;
+    grid-row:3 !important;
+    width:100% !important;
+    max-width:none !important;
+    padding:0 8px max(4px,env(safe-area-inset-bottom,0px)) !important;
+    margin:0 !important;
+    box-sizing:border-box !important;
+  }
+  body.ls .hw-stage .hw {
+    width:100% !important;
+    height:100% !important;
+    min-height:60px !important;
+  }
+  body.ls .piano-stack .kb,
+  body.ls .piano-stack .hit-band {
+    width:100% !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+  }
+}
+
+/* Em telas maiores, ambos permanecem alinhados dentro da mesma coluna. */
+@media (min-width:900px) and (min-height:521px) {
+  body.ls footer { align-items:stretch; }
+  body.ls .hw-stage,
+  body.ls .piano-stack,
+  body.ls .sheet-box {
+    width:100%;
+    max-width:none;
+    box-sizing:border-box;
+  }
+}
+</style>
 </head>
 <body>
 
@@ -1285,6 +1356,7 @@ body:not(.ls) #ad-host.has-ad .ad-wrap{margin:8px auto 10px;max-width:720px}
       <button class="lp-btn-main" type="button" id="lpStartBottom">Vamos lá 🚀</button>
     </div>
 
+    <nav aria-label="Artigos" style="margin:32px 0"><h3>Aprenda mais sobre piano</h3><ul><li><a href="guia.html" style="color:inherit">Guia de piano para iniciantes</a></li><li><a style=color:inherit href="ler-partitura.html">Como ler partitura: primeiros passos no piano</a></li><li><a style=color:inherit href="acordes-basicos.html">Acordes no piano: como montar maiores e menores</a></li><li><a style=color:inherit href="independencia-das-maos.html">Como tocar com as duas mãos juntas</a></li><li><a style=color:inherit href="plano-de-estudo.html">Plano de 4 semanas para começar no piano</a></li></ul></nav>
     <footer class="lp-foot">
       <strong>Teclas Coloridas</strong> · Aprenda piano com notas coloridas, partitura e pista 3D.<br>
       Compatível com toque, teclado do PC e MIDI USB.<br>
@@ -1299,7 +1371,7 @@ body:not(.ls) #ad-host.has-ad .ad-wrap{margin:8px auto 10px;max-width:720px}
   <button class="pill hdr-only" id="fsMini" type="button" title="Tela cheia" aria-label="Tela cheia">⛶</button>
   <button class="pill hdr-only" id="cfgBtn" type="button" title="Configurações" aria-label="Configurações" aria-expanded="false">⚙</button>
   <div class="topbar-actions">
-    <button class="pill" id="midi" type="button">PC: Q=C3 · H=C4</button>
+    <button class="pill" id="midi" type="button">PC: teclado</button>
     <button class="pill" id="ledBtn" type="button" title="Ligar/desligar LEDs. No Casio: MIDI In Navigate = Listen ou BothHand Off; canais 3 e 4 (ou 1). Clique direito ou segure para testar." style="display:none">💡 LEDs: ON</button>
     <select class="pill" id="ledModeSel" aria-label="Modo das luzes" title="No LK-S250: MIDI IN Navigate = Listen, canal direito 4, esquerdo 3"><option value="auto">Luzes: automático</option><option value="casio">Luzes: Casio (canais 4 e 3)</option><option value="compat">Luzes: outros (1, 3 e 4)</option></select>
     <button class="pill" id="ledTestBtn" type="button" title="Testar LEDs (acende Dó–Mi–Sol)" style="display:none">💡 Teste</button>
@@ -1767,6 +1839,68 @@ function persist(){try{localStorage.setItem("domaior2",JSON.stringify(save))}cat
   add(2,"Terceiras juntas","n-saints","When the Saints","Canção tradicional · duas mãos","Habilidade nova: entrar antes do tempo forte e apoiar no baixo.",
     "60d1 64d3 65d4 67d5*4+48e5*4 60d1 64d3 65d4 67d5*4+48e5*4 60d1 64d3 65d4 67d5*2+48e5*2 64d3*2 60d1*2+48e5*2 64d3*2 62d2*4+55e1*4");
 })();
+/* Canções famosas em domínio público */
+(()=>{
+  const L=(id,t,p,tip,bpm,s)=>({id,t,p,tip,bpm,s:s.trim().replace(/\s+/g," ")});
+  LEVELS.push({t:"Canções famosas",diff:"elementar",diffLabel:"Elementar",tip:"Melodias que você já conhece: cante junto para sentir o ritmo.",l:[
+    L("f-parabens","Parabéns a Você","Tradicional · mão direita","As duas primeiras notas são rápidas: \"Pa-ra\".",90,
+    "60d1*0.75 60d1*0.25 62d2 60d1 65d4 64d3*2 60d1*0.75 60d1*0.25 62d2 60d1 67d5 65d4*2 60d1*0.75 60d1*0.25 72d5 69d4 65d2 64d1 62d2*2 70d5*0.75 70d5*0.25 69d4 65d2 67d3 65d2*2"),
+    L("f-susanna","Oh! Susanna","Stephen Foster · mão direita","Comece leve nas duas notas curtas antes do tempo forte.",100,
+    "60d1*0.5 62d2*0.5 64d3 67d4 67d4*1.5 69d5*0.5 67d4 64d3 60d1*1.5 62d2*0.5 64d3 64d3 62d2 60d1 62d2*3 60d1*0.5 62d2*0.5 64d3 67d4 67d4*1.5 69d5*0.5 67d4 64d3 60d1*1.5 62d2*0.5 64d3 64d3 62d2 62d2 60d1*3"),
+    L("f-graca","Amazing Grace","Hino tradicional · mão direita","Compasso de três tempos: ligue as notas sem pressa.",76,
+    "55d1 60d2*2 64d4*0.5 60d2*0.5 64d4*2 62d3 60d2*2 57d1 55d1*2 55d1 60d2*2 64d4*0.5 60d2*0.5 64d3*2 62d2 67d5*5"),
+    L("f-noite","Noite Feliz","F. Gruber · mão direita","Toque suave, como uma canção de ninar.",80,
+    "62d4*1.5 64d5*0.5 62d4 59d2*3 62d4*1.5 64d5*0.5 62d4 59d2*3 69d4*2 69d4 66d2*3 67d3*2 67d3 62d1*3 64d2*2 64d2 67d4*1.5 66d3*0.5 64d2 62d3*1.5 64d4*0.5 62d3 59d1*3 64d2*2 64d2 67d4*1.5 66d3*0.5 64d2 62d3*1.5 64d4*0.5 62d3 59d1*3 69d3*2 69d3 72d5*1.5 69d3*0.5 66d1 67d2*3 71d5*3 67d5 62d3 59d2 62d4*1.5 60d3*0.5 57d2 55d1*4"),
+    L("f-noite2","Noite Feliz (duas mãos)","F. Gruber · com baixo","A esquerda só marca o começo de cada compasso.",70,
+    "62d4*1.5+55e1*3 64d5*0.5 62d4 59d2*3+55e1*3 62d4*1.5+55e1*3 64d5*0.5 62d4 59d2*3+55e1*3 69d4*2+50e4*3 69d4 66d2*3+50e4*3 67d3*2+55e1*3 67d3 62d1*3+55e1*3")
+  ]});
+  LEVELS.push({t:"Clássicos famosos",diff:"intermediario",diffLabel:"Intermediário",tip:"Temas célebres com saltos, notas repetidas e teclas pretas.",l:[
+    L("f-ninar","Canção de Ninar","Brahms · mão direita","Embale o pulso e não acentue as colcheias.",72,
+    "64d2*0.5 64d2*0.5 67d4*1.5 64d2*0.5 67d4*2 64d2*0.5 67d3*0.5 72d5 71d4*1.5 69d3*0.5 69d3 67d2 62d1*0.5 64d2*0.5 65d3 62d1 62d1*0.5 64d2*0.5 65d3*2 62d1*0.5 65d2*0.5 71d5*0.5 69d4*0.5 67d3 71d4 72d5*2 60d1*0.5 60d1*0.5 72d5*2 69d3*0.5 65d1*0.5 67d3*2 64d2*0.5 60d1*0.5 65d2 67d3 69d4 67d3*2 60d1*0.5 60d1*0.5 72d5*2 69d3*0.5 65d1*0.5 67d3*2 64d3*0.5 60d1*0.5 65d4 64d3 62d2 60d1*2"),
+    L("f-novomundo","Sinfonia do Novo Mundo","Dvořák · tema do Largo","Bem devagar e cantado.",60,
+    "64d3*1.5 67d5*0.5 67d5*2 64d3*1.5 62d2*0.5 60d1*2 62d2 64d3 67d5 64d3 62d2*4 64d3*1.5 67d5*0.5 67d5*2 64d3*1.5 62d2*0.5 60d1*2 62d2 64d3 62d2*1.5 60d1*0.5 60d1*4"),
+    L("f-serenata","Pequena Serenata Noturna","Mozart · abertura","Notas curtas e decididas, sem segurar demais.",110,
+    "62d3 57d1*0.5 62d3 57d1*0.5 62d3*0.5 57d1*0.5 62d3*0.5 66d4*0.5 69d5*2 67d4 64d2*0.5 67d4 64d2*0.5 67d4*0.5 64d2*0.5 61d1*0.5 64d2*0.5 57d1*2"),
+    L("f-gruta","Na Gruta do Rei da Montanha","Grieg · tema","Comece lento; depois aumente a velocidade.",100,
+    "57d1*0.5 59d2*0.5 60d1*0.5 62d2*0.5 64d3*0.5 60d1*0.5 64d3 63d3*0.5 59d1*0.5 63d3 62d3*0.5 58d1*0.5 62d3 57d1*0.5 59d2*0.5 60d1*0.5 62d2*0.5 64d3*0.5 60d1*0.5 64d3*0.5 69d5*0.5 67d4*0.5 64d2*0.5 60d1*0.5 64d2*0.5 67d4*2")
+  ]});
+})();
+/* Nível profissional: obras em domínio público */
+(()=>{
+  const L=(id,t,p,tip,bpm,s)=>({id,t,p,tip,bpm,s});
+  LEVELS.push({t:"Virtuose: obras célebres",diff:"profissional",diffLabel:"Profissional",tip:"Estude por trechos, comece a 0,5x e só acelere quando sair limpo.",l:[
+    L("p-preludio","Prelúdio em Dó, BWV 846","J. S. Bach · abertura, em Sol","Arpejos iguais e ligados: nenhuma nota deve saltar mais que as outras.",66,
+    "55e5*0.5 59e2*0.5 62d1*0.5 67d3*0.5 71d5*0.5 62d1*0.5 67d3*0.5 71d5*0.5 55e5*0.5 59e2*0.5 62d1*0.5 67d3*0.5 71d5*0.5 62d1*0.5 67d3*0.5 71d5*0.5 55e5*0.5 57e2*0.5 64d1*0.5 69d3*0.5 72d5*0.5 64d1*0.5 69d3*0.5 72d5*0.5 55e5*0.5 57e2*0.5 64d1*0.5 69d3*0.5 72d5*0.5 64d1*0.5 69d3*0.5 72d5*0.5 54e5*0.5 57e2*0.5 62d1*0.5 69d3*0.5 72d5*0.5 62d1*0.5 69d3*0.5 72d5*0.5 54e5*0.5 57e2*0.5 62d1*0.5 69d3*0.5 72d5*0.5 62d1*0.5 69d3*0.5 72d5*0.5 55e5*0.5 59e2*0.5 62d1*0.5 67d3*0.5 71d5*0.5 62d1*0.5 67d3*0.5 71d5*0.5 55e5*0.5 59e2*0.5 62d1*0.5 67d3*0.5 71d5*0.5 62d1*0.5 67d3*0.5 71d5*0.5 55e5*4+62d1*4+67d3*4+71d5*4"),
+    L("p-toccata","Tocata em Ré menor","J. S. Bach · abertura","Ataque firme e segure bem as notas longas.",72,
+    "69d4*0.5 67d3*0.5 69d4*4 67d5*0.5 65d4*0.5 64d3*0.5 62d2*0.5 61d1*2 62d2*4 57e1*0.5 55e2*0.5 57e1*4 52e4*0.5 53e3*0.5 49e5*2 50e4*4"),
+    L("p-turca","Marcha Turca (rondó)","Mozart · tema, com baixo","Semicolcheias leves e regulares. Estude a 0,5x antes de acelerar.",100,
+    "59d3*0.25 57d2*0.25 56d1*0.25 57d2*0.25 60d4+48e5 62d4*0.25 60d3*0.25 59d2*0.25 60d3*0.25 64d5+52e3 65d4*0.25 64d3*0.25 63d2*0.25 64d3*0.25 71d5*0.25+52e3*0.25 69d4*0.25 68d3*0.25 69d4*0.25 71d5*0.25+52e3*0.25 69d4*0.25 68d3*0.25 69d4*0.25 72d5*2+57e1*2"),
+    L("p-elise","Für Elise (duas mãos)","Beethoven · em Mi menor","Alterne o semitom sem tensionar e deixe o baixo discreto.",70,
+    "71d5*0.5 70d4*0.5 71d5*0.5 70d4*0.5 71d5*0.5 66d2*0.5 69d4*0.5 67d3*0.5 64d1+52e5 55d1*0.5 59d2*0.5 64d4*0.5 66d5+59e1 59d1*0.5 63d2*0.5 66d4*0.5 67d5+52e5 59d1*0.5 71d5*0.5 70d4*0.5 71d5*0.5 70d4*0.5 71d5*0.5 66d2*0.5 69d4*0.5 67d3*0.5 64d1+52e5 55d1*0.5 59d2*0.5 64d4*0.5 66d5+59e1 59d1*0.5 67d5*0.5 66d4*0.5 64d3*2+52e5*2"),
+    L("p-entertainer","The Entertainer","Scott Joplin · tema, em Sol","Ragtime: baixo estável e melodia sincopada, sem correr.",72,
+    "57d1*0.5 58d2*0.5 59d1*0.5 67d5+55e1 59d1*0.5 67d5+50e4 59d1*0.5 67d5*2+55e1*2 67d1*0.5 69d2*0.5 70d3*0.5 71d4*0.5+55e1*0.5 67d1*0.5 69d2*0.5 71d4+50e4 66d1*0.5 69d3 67d2*2+55e1*2"),
+    L("p-tercas","Escala de Dó em terças","Técnica · duas mãos","As duas mãos atacam exatamente juntas; suba e desça sem acento.",96,
+    "64d1*0.5+48e5*0.5 65d2*0.5+50e4*0.5 67d3*0.5+52e3*0.5 69d1*0.5+53e2*0.5 71d2*0.5+55e1*0.5 72d3*0.5+57e3*0.5 71d2*0.5+55e1*0.5 69d1*0.5+53e2*0.5 67d3*0.5+52e3*0.5 65d2*0.5+50e4*0.5 64d1*0.5+48e5*0.5 64d1*0.5+48e5*0.5 65d2*0.5+50e4*0.5 67d3*0.5+52e3*0.5 69d1*0.5+53e2*0.5 71d2*0.5+55e1*0.5 72d3*0.5+57e3*0.5 71d2*0.5+55e1*0.5 69d1*0.5+53e2*0.5 67d3*0.5+52e3*0.5 65d2*0.5+50e4*0.5 64d1*0.5+48e5*0.5"),
+    L("p-funebre","Marcha Fúnebre","Chopin · tema, em Lá menor","Passo lento e pesado, com o ritmo pontuado bem marcado.",54,
+    "57d1+52e2 57d1*0.75 57d1*0.25 57d1+53e1 60d3*0.75 59d2*0.25 59d2*0.75+52e2*0.75 57d1*0.25 57d1*0.75 56d2*0.25 57d1+53e1*1 57d1+52e2 57d1*0.75 57d1*0.25 57d1+53e1 60d3*0.75 59d2*0.25 59d2*0.75+52e2*0.75 57d1*0.25 57d1*0.75 56d2*0.25 57d1+53e1*1 57d1*4+52e2*4"),
+    L("p-preludio-mi","Prelúdio em Mi menor","Chopin · abertura simplificada","A esquerda repete acordes suaves; a melodia precisa cantar por cima.",60,
+    "59d1*0.75 71d5*0.25 71d4+55e5+59e3+64e1 55e5+59e3+64e1 55e5+59e3+64e1 72d5+55e5+59e3+64e1 71d4+54e5+57e3+64e1 54e5+57e3+64e1 53e5+57e3+64e1 72d5+53e5+57e3+64e1 71d4+53e5+57e3+63e1 53e5+57e3+63e1 53e5+57e3+62e1 72d5+53e5+57e3+62e1 71d4+52e5+56e3+62e1 52e5+56e3+62e1 52e5+55e3+62e1 70d5+52e5+55e3+62e1"),
+    L("p-hanon2","Hanon nº 2 (duas mãos)","Técnica · independência dos dedos","Dedos firmes e volume igual nas duas mãos.",90,
+    "60d1*0.5+48e5*0.5 64d2*0.5+52e4*0.5 69d5*0.5+57e1*0.5 67d4*0.5+55e2*0.5 65d3*0.5+53e3*0.5 67d4*0.5+55e2*0.5 65d3*0.5+53e3*0.5 64d2*0.5+52e4*0.5 62d1*0.5+50e5*0.5 65d2*0.5+53e4*0.5 71d5*0.5+59e1*0.5 69d4*0.5+57e2*0.5 67d3*0.5+55e3*0.5 69d4*0.5+57e2*0.5 67d3*0.5+55e3*0.5 65d2*0.5+53e4*0.5 64d1*0.5+52e5*0.5 67d2*0.5+55e4*0.5 72d5*0.5+60e1*0.5 71d4*0.5+59e2*0.5 69d3*0.5+57e3*0.5 71d4*0.5+59e2*0.5 69d3*0.5+57e3*0.5 67d2*0.5+55e4*0.5 62d1*0.5+50e5*0.5 65d2*0.5+53e4*0.5 71d5*0.5+59e1*0.5 69d4*0.5+57e2*0.5 67d3*0.5+55e3*0.5 69d4*0.5+57e2*0.5 67d3*0.5+55e3*0.5 65d2*0.5+53e4*0.5 60d1*0.5+48e5*0.5 64d2*0.5+52e4*0.5 69d5*0.5+57e1*0.5 67d4*0.5+55e2*0.5 65d3*0.5+53e3*0.5 67d4*0.5+55e2*0.5 65d3*0.5+53e3*0.5 64d2*0.5+52e4*0.5 60d1*2+48e5*2"),
+    L("p-cromatica","Cromática em oitavas","Técnica · duas mãos","Polegar leve nas passagens, sem mexer o cotovelo.",88,
+    "60d1*0.5+48e1*0.5 61d3*0.5+49e3*0.5 62d1*0.5+50e1*0.5 63d3*0.5+51e3*0.5 64d1*0.5+52e2*0.5 65d2*0.5+53e1*0.5 66d3*0.5+54e3*0.5 67d1*0.5+55e1*0.5 68d3*0.5+56e3*0.5 69d1*0.5+57e1*0.5 70d3*0.5+58e3*0.5 71d1*0.5+59e2*0.5 72d2*0.5+60e1*0.5 71d1*0.5+59e2*0.5 70d3*0.5+58e3*0.5 69d1*0.5+57e1*0.5 68d3*0.5+56e3*0.5 67d1*0.5+55e1*0.5 66d3*0.5+54e3*0.5 65d2*0.5+53e1*0.5 64d1*0.5+52e2*0.5 63d3*0.5+51e3*0.5 62d1*0.5+50e1*0.5 61d3*0.5+49e3*0.5 60d1*0.5+48e1*0.5"),
+    L("p-cancan","Can-Can","Offenbach · tema","Galope leve; aumente a velocidade aos poucos.",110,
+    "60d1 62d2*0.5 65d4*0.5 64d3*0.5 62d2*0.5 67d5 67d5 67d3*0.5 69d4*0.5 64d1*0.5 65d2*0.5 62d1 62d1 62d1*0.5 65d4*0.5 64d3*0.5 62d2*0.5 60d1*0.5 72d5*0.5 71d4*0.5 69d3*0.5 67d5*0.5 65d4*0.5 64d3*0.5 62d2*0.5 60d1 62d2*0.5 65d4*0.5 64d3*0.5 62d2*0.5 67d5 67d5 67d3*0.5 69d4*0.5 64d1*0.5 65d2*0.5 62d1 62d1 62d1*0.5 65d4*0.5 64d3*0.5 62d2*0.5 60d1*0.5 72d5*0.5 71d4*0.5 69d3*0.5 67d5*0.5 65d4*0.5 64d3*0.5 62d2*0.5 60d1*2"),
+    L("p-sinf40","Sinfonia nº 40","Mozart · abertura","Ligue os pares de notas e alivie a segunda.",96,
+    "63d2*0.5 62d1*0.5 62d1 63d2*0.5 62d1*0.5 62d1 63d2*0.5 62d1*0.5 62d1 70d5*2 70d5*0.5 69d4*0.5 67d3 67d3*0.5 65d2*0.5 63d1 63d3*0.5 62d2*0.5 60d1 60d1*2"),
+    L("p-menor","Escala de Dó menor harmônica","Técnica · duas mãos","Atenção ao salto entre Lá bemol e Si.",90,
+    "60d1*0.5+48e5*0.5 62d2*0.5+50e4*0.5 63d3*0.5+51e3*0.5 65d1*0.5+53e2*0.5 67d2*0.5+55e1*0.5 68d3*0.5+56e3*0.5 71d4*0.5+59e2*0.5 72d5*0.5+60e1*0.5 71d4*0.5+59e2*0.5 68d3*0.5+56e3*0.5 67d2*0.5+55e1*0.5 65d1*0.5+53e2*0.5 63d3*0.5+51e3*0.5 62d2*0.5+50e4*0.5 60d1*0.5+48e5*0.5"),
+    L("p-arpejo8","Arpejo de Dó em oitavas","Técnica · duas mãos","Passe de uma nota a outra sem endurecer o punho.",90,
+    "60d1*0.5+48e5*0.5 64d2*0.5+52e4*0.5 67d3*0.5+55e2*0.5 72d5*0.5+60e1*0.5 67d3*0.5+55e2*0.5 64d2*0.5+52e4*0.5 60d1*0.5+48e5*0.5")
+  ]});
+})();
+/* Lições curtas ampliadas (mesmos ids, progresso mantido) */
+(()=>{const M={"0-0": "60d1 60d1 60d1*2 60d1 60d1 60d1*2 60d1 60d1 60d1 60d1 60d1*2 60d1*2 60d1*4", "1-0": "48e5 48e5 48e5*2 48e5 48e5 48e5*2 48e5 48e5 48e5 48e5 48e5*2 48e5*2 48e5*4", "0-1": "60d1 62d2 60d1*2 62d2 60d1 62d2*2 60d1 60d1 62d2 62d2 60d1 62d2 60d1*4", "1-1": "48e5 50e4 48e5*2 50e4 48e5 50e4*2 48e5 48e5 50e4 50e4 48e5 50e4 48e5*4", "0-2": "60d1 62d2 64d3*2 64d3 62d2 60d1*2 60d1 64d3 62d2 60d1 62d2 64d3 60d1*4", "1-2": "48e5 50e4 52e3*2 52e3 50e4 48e5*2 48e5 52e3 50e4 48e5 50e4 52e3 48e5*4", "0-4": "60d1 62d2 64d3 65d4 67d5*2 67d5 65d4 64d3 62d2 60d1*2 60d1 64d3 67d5 64d3 60d1 62d2 64d3 65d4 67d5 64d3 60d1*4", "1-4": "48e5 50e4 52e3 53e2 55e1*2 55e1 53e2 52e3 50e4 48e5*2 48e5 52e3 55e1 52e3 48e5 50e4 52e3 53e2 55e1 52e3 48e5*4", "2-2": "60d1 48e5 60d1 48e5 60d1 48e5 60d1 48e5 62d2 50e4 62d2 50e4 64d3 52e3 64d3 52e3 62d2 50e4 60d1 48e5", "2-3": "60d1+48e5 60d1+48e5 60d1*2+48e5*2 60d1+48e5 60d1+48e5 60d1*2+48e5*2 60d1+48e5 60d1+48e5 60d1+48e5 60d1+48e5 60d1+48e5 60d1*4+48e5*4", "2-4": "60d1+48e5 62d2+50e4 64d3+52e3 65d4+53e2 67d5*2+55e1*2 67d5+55e1 65d4+53e2 64d3+52e3 62d2+50e4 60d1*2+48e5*2 60d1+48e5 64d3+52e3 62d2+50e4 65d4+53e2 64d3+52e3 67d5+55e1 65d4+53e2 62d2+50e4 60d1*4+48e5*4", "2-5": "60d1+48e5 62d2+50e4 64d3+52e3 65d4+53e2 67d5*2+55e1*2 67d5+55e1 65d4+53e2 64d3+52e3 62d2+50e4 60d1*2+48e5*2 60d1+48e5 64d3+52e3 62d2+50e4 65d4+53e2 64d3+52e3 67d5+55e1 65d4+53e2 62d2+50e4 60d1*4+48e5*4 64d3+52e3 67d5+55e1 64d3+52e3 60d1*4+48e5*4", "2-6": "60d1 55e1 64d3 52e3 67d5 48e5 64d3 55e1 60d1*2 48e5*2 62d2 53e2 65d4 50e4 64d3 52e3 62d2 55e1 60d1*4", "2-7": "60d1+48e5 62d2 64d3 65d4 67d5*2+55e1*2 67d5*2 65d4+53e2 64d3 62d2 64d3 60d1*2+48e5*2 64d3*2 62d2+55e1 64d3 65d4 62d2 60d1*4+48e5*4", "2-8": "48e5+60d1 50e4 52e3 53e2 55e1*2+67d5*2 55e1*2 53e2+65d4 52e3 50e4 52e3 48e5*2+60d1*2 52e3*2 50e4+62d2 52e3 53e2 50e4 48e5*4+60d1*4", "2-9": "60d1+64d3 62d2+65d4 64d3+67d5*2 62d2+65d4 60d1+64d3*2 64d3+67d5 62d2+65d4 60d1+64d3 62d2+65d4 64d3+67d5 62d2+65d4 60d1+64d3*4", "3-2": "60d1 61d3 62d1 63d3 64d1 65d2 66d3 67d1 67d1 66d3 65d2 64d1 63d3 62d1 61d3 60d1 60d1 61d3 62d1 63d3 64d1 65d2 66d3 67d1", "3-3": "67d1 66d3 65d2 64d1 63d3 62d1 61d3 60d1 60d1 61d3 62d1 63d3 64d1 65d2 66d3 67d1 67d1 66d3 65d2 64d1 63d3 62d1 61d3 60d1", "3-8": "76d5*0.5 75d4*0.5 76d5*0.5 75d4*0.5 76d5*0.5 71d2*0.5 74d4*0.5 72d3*0.5 69d1*1.5 60d1*0.5 64d2*0.5 69d4*0.5 71d5*1.5 64d1*0.5 68d3*0.5 71d4*0.5 72d5*1.5 64d1*0.5 76d5*0.5 75d4*0.5 76d5*0.5 75d4*0.5 76d5*0.5 71d2*0.5 74d4*0.5 72d3*0.5 69d1*1.5", "4-5": "60d1+64d3+67d5 60d1+65d2+69d5 60d1+64d3+67d5 59d1+62d2+67d5 60d1+64d3+67d5 60d1+64d3+67d5 60d1+65d2+69d5 60d1+65d2+69d5 60d1+64d3+67d5 59d1+62d2+67d5 59d1+62d2+67d5 60d1+64d3+67d5", "4-6": "48e5+52e3+55e1 48e5+53e2+57e1 48e5+52e3+55e1 50e5+55e2+59e1 48e5+52e3+55e1 48e5+52e3+55e1 48e5+53e2+57e1 48e5+53e2+57e1 48e5+52e3+55e1 50e5+55e2+59e1 50e5+55e2+59e1 48e5+52e3+55e1", "4-7": "48e5+60d1+64d3+67d5 53e2+60d1+65d2+69d5 55e1+59d1+62d2+67d5 48e5+60d1+64d3+67d5 48e5+60d1+64d3+67d5 55e1+59d1+62d2+67d5 53e2+60d1+65d2+69d5 48e5+60d1+64d3+67d5 53e2+60d1+65d2+69d5 53e2+60d1+65d2+69d5 55e1+59d1+62d2+67d5 55e1+59d1+62d2+67d5 48e5*4+60d1*4+64d3*4+67d5*4", "5-5": "48e5+52e3+55e1+60d1+64d3+67d5 48e5+53e2+57e1+60d1+65d2+69d5 50e5+55e2+59e1+62d1+67d3+71d5 48e5+52e3+55e1+60d1+64d3+67d5 48e5+52e3+55e1+60d1+64d3+67d5 50e5+55e2+59e1+62d1+67d3+71d5 48e5+53e2+57e1+60d1+65d2+69d5 48e5+52e3+55e1+60d1+64d3+67d5 48e5+53e2+57e1+60d1+65d2+69d5 48e5+53e2+57e1+60d1+65d2+69d5 50e5+55e2+59e1+62d1+67d3+71d5 48e5+52e3+55e1+60d1+64d3+67d5", "5-2": "48e5+60d1 52e3+64d2 55e2+67d3 60e1+72d5 55e2+67d3 52e3+64d2 48e5+60d1 53e5+65d1 57e3+69d2 60e1+72d5 57e3+69d2 53e5+65d1 48e5+60d1 52e3+64d2 55e2+67d3 60e1+72d5 55e2+67d3 52e3+64d2 48e5+60d1", "p-arpejo8": "48e5*0.5+60d1*0.5 52e3*0.5+64d2*0.5 55e2*0.5+67d3*0.5 60e1*0.5+72d5*0.5 55e2*0.5+67d3*0.5 52e3*0.5+64d2*0.5 48e5*0.5+60d1*0.5 53e5*0.5+65d1*0.5 57e3*0.5+69d2*0.5 60e1*0.5+72d5*0.5 57e3*0.5+69d2*0.5 53e5*0.5+65d1*0.5 48e5*0.5+60d1*0.5 52e3*0.5+64d2*0.5 55e2*0.5+67d3*0.5 60e1*0.5+72d5*0.5 55e2*0.5+67d3*0.5 52e3*0.5+64d2*0.5 48e5*0.5+60d1*0.5"};LEVELS.forEach(v=>v.l.forEach(x=>{if(M[x.id])x.s=M[x.id]}))})();
 const flat=[];LEVELS.forEach((v,i)=>{let legacy=0;v.l.forEach((x,j)=>flat.push({i,j,id:x.id||(i+"-"+(legacy++)),lvlTip:v.tip||"",...x}))});
 
 let cur=null,hint=true,ac=null,playing=false,demoT0=0,pos=0,bursts=[],demoTimers=[],sparks=[];
@@ -1786,7 +1920,7 @@ function clampViewMode(){
 let metroOn=false,metroTimer=null,metroBeat=0;
 let activeNotes=new Set(),sustainOn=false,sustainedVoices=new Map(),liveVoices=new Map();
 const DEFAULT_BPM=90;
-const CD_STEP_MS=550;
+const CD_STEP_MS=1000,CD_COUNT=3,LEAD_BEATS=2; // LEAD_BEATS: folga até a 1ª nota
 // ===== Notas longas: segurar a tecla até o fim da barra (só no modo ritmo) =====
 const HOLD_MIN=1.5; // a partir de 1,5 tempo a nota precisa ser sustentada
 // Quanto a nota realmente precisa ser segurada/mostrada: o tamanho sonoro (len, vindo do MIDI) limitado ao passo.
@@ -1795,7 +1929,8 @@ function holdBeats(x){return Math.min(x.len||x.dur||1,x.dur||1)}
 function holdMs(x){return holdBeats(x)*beatMs()/(rhythmSpeed||1)}
 function clearHolds(){keyMap.forEach(k=>k.classList.remove("holding"));if(cur)cur.holds=[]}
 function startHold(x,n,start,step,j){
-  if(!rhythmMode||!cur||holdBeats(x)<HOLD_MIN)return;
+  if(!cur||holdBeats(x)<HOLD_MIN)return;
+  if(!rhythmMode)start=performance.now(); // sem ritmo, o tempo conta a partir do toque
   if(!cur.holds)cur.holds=[];
   cur.holds=cur.holds.filter(h=>!(h.n===n&&h.state==="on"));
   const ms=holdMs(x);
@@ -1810,7 +1945,15 @@ function finishHold(h,ok,now){
   }else{
     bursts.push({n:h.x.n,t:now,ok:false});flash(h.n,"bad");
     cur.errors++;cur.combo=0;cur.msg="Soltou cedo! Segure a tecla até o fim da barra.";
+    if(!rhythmMode&&h.step===cur.step){
+      cur.holds.forEach(o=>{if(o.state==="on"&&o.step===h.step){o.state="cancel";const t=keyEl(o.n);if(t)t.classList.remove("holding")}});
+      cur.got=[];cur.chordT0=0;cur.chordExt=0;cur.waitHold=false; // tenta o passo de novo
+    }
     queueDraw();
+  }
+  /* sem ritmo: só avança quando todas as notas longas do passo terminarem */
+  if(ok&&!rhythmMode&&cur.waitHold&&!cur.holds.some(o=>o.state==="on"&&o.step===cur.step)){
+    cur.waitHold=false;advanceStep(now);queueDraw();
   }
 }
 function checkHoldRelease(n){
@@ -2203,9 +2346,9 @@ function adjustCustomBpm(delta){
 }
 function startCountdown(){
   if(!rhythmMode || !cur || cur.state!=="play"){cdUntil=0;cdLastShown=0;return}
-  pausedRhythm=false;clearHolds();
-  const cdStep = CD_STEP_MS / (rhythmSpeed || 1);
-  cdUntil=performance.now()+cdStep*3;
+  pausedRhythm=false;if(cur.waitHold)resetChord();clearHolds();
+  const cdStep = CD_STEP_MS;
+  cdUntil=performance.now()+cdStep*CD_COUNT;
   cdLastShown=0;
   stepT0=cdUntil;
   pos=cur.step; // pista parada durante a contagem
@@ -2904,7 +3047,7 @@ function refreshMidiPorts(){
     st.textContent=t;st.classList.add("on");keepAwake();
     if(cOut>0&&ledGuide){try{ledSyncStep()}catch(e){}}
   }else{
-    st.textContent="PC: Q=C3 · H=C4 (toque p/ MIDI)";st.classList.remove("on");
+    st.textContent="PC: teclado (toque p/ MIDI)";st.classList.remove("on");
     midiOuts=[];ledAllOff();
   }
   // Atualiza botão de LEDs se existir
@@ -2980,12 +3123,37 @@ function stopPreview(){
   try{document.querySelectorAll(".k.on").forEach(k=>k.classList.remove("on"))}catch(e){}
 }
 
+/* Sem teclado MIDI: adapta a peça às duas oitavas mapeadas (C3–C5) */
+function fitMapped(steps){
+  const ns=steps.flat().map(x=>x.n);
+  if(midiInCount>0||!ns.length)return steps;
+  const mn=Math.min(...ns),mx=Math.max(...ns);
+  if(mn>=48&&mx<=72)return steps;
+  let shift=0;
+  if(mx-mn<=24){
+    /* cabe inteira: move por oitava; se não der, muda o tom o mínimo possível */
+    const ok=d=>mn+d>=48&&mx+d<=72;
+    const all=Array.from({length:121},(_,i)=>i-60).filter(ok).sort((a,b)=>Math.abs(a)-Math.abs(b));
+    const oct=all.find(d=>d%12===0);
+    shift=oct!==undefined?oct:all[0];
+  }
+  return steps.map(st=>{
+    const seen=new Set();
+    return st.map(x=>{
+      let n=x.n+shift;
+      while(n<48)n+=12;
+      while(n>72)n-=12;
+      return {...x,n};
+    }).filter(x=>!seen.has(x.n)&&seen.add(x.n));
+  });
+}
+
 function start(f,asMusic){
   stopDemo();setMusicPausedForCountdown(false);
   const isMusic=!!asMusic||!!f.isMusic||appMode==="music";
   const allSteps0=P(f.s);
   const hsF=handSel==='a'?allSteps0:allSteps0.map(st=>st.filter(x=>x.h===handSel)).filter(st=>st.length);
-  const allSteps=hsF.length?hsF:allSteps0;
+  const allSteps=fitMapped(hsF.length?hsF:allSteps0);
   cur={
     ...f,
     bpm:f.bpm||(isMusic?96:DEFAULT_BPM),
@@ -3009,7 +3177,7 @@ function start(f,asMusic){
   if(metroOn)restartMetronome();
   cdUntil=0;cdLastShown=0;pausedRhythm=false;stepT0=performance.now();
   pos=isMusic ? -3 : cur.step-1.2;
-  if(isMusic&&rhythmMode){setMusicPausedForCountdown(true);startCountdown()}
+  if(rhythmMode){setMusicPausedForCountdown(true);startCountdown()}
   // Primeira lição de um bloco: reforça a intro didática
   try{
     const idx=flat.findIndex(f=>f.id===cur.id);
@@ -3064,6 +3232,7 @@ function advanceStep(now,t0){
 // Ritmo: ao completar o passo, só marca como feito; o avanço vem do relógio.
 function completeStep(now){
   if(rhythmMode&&cur.step<cur.steps.length-1){cur.stepDone=true;return false}
+  if(!rhythmMode&&cur.holds&&cur.holds.some(h=>h.step===cur.step&&h.state==="on")){cur.waitHold=true;queueDraw();return false}
   return advanceStep(now);
 }
 
@@ -3073,7 +3242,7 @@ function chordWindowFor(st){
   const hands=new Set(st.map(x=>x.h));
   return hands.size>1?CHORD_WINDOW_2H:CHORD_WINDOW;
 }
-function resetChord(){cur.got=[];cur.chordT0=0;cur.chordExt=0;cur.stepDone=false;cur.pre=null}
+function resetChord(){cur.got=[];cur.chordT0=0;cur.chordExt=0;cur.stepDone=false;cur.pre=null;cur.waitHold=false}
 function morphKids(a,b){
   const an=[...a.childNodes],bn=[...b.childNodes],L=Math.max(an.length,bn.length);
   for(let i=0;i<L;i++){
@@ -3717,6 +3886,23 @@ function drawLesson(){
   const showHw=(viewMode==="both"||viewMode==="hw");
   const hwStage=$("hwStage");
   if(hwStage)hwStage.style.display=showHw?"block":"none";
+/* Ao concluir, congela a altura da pista e reserva o espaço da barra de passos (evita o "pulo") */
+{
+  const travar=[hwStage,$("trackNav")];
+  travar.forEach(el=>{
+    if(!el)return;
+    if(c.state==="win"){
+      const h=el.offsetHeight;
+      if(h&&!el.dataset.lock){
+        el.dataset.lock="1";
+        ["height","min-height","max-height"].forEach(p=>el.style.setProperty(p,h+"px","important"));
+      }
+    }else if(el.dataset.lock){
+      delete el.dataset.lock;
+      ["height","min-height","max-height","visibility"].forEach(p=>el.style.removeProperty(p));
+    }
+  });
+}
   $("hw").style.display=showHw?"block":"none";
   showHint();
   drawSheet();
@@ -3726,7 +3912,7 @@ function drawLesson(){
   });
   const top='<div class="row" style="justify-content:space-between;margin:0 0 8px"><button class="btn sm ghost" id="back">← Sair</button><span class="pill" style="font-size:11px">Combo: '+c.combo+'x</span></div>';
   if(c.state==="win"){
-    const tn=$("trackNav");if(tn){tn.innerHTML="";tn.style.display="none"}
+    const tn=$("trackNav");if(tn){tn.innerHTML="";tn.style.visibility="hidden"}
     const earned=c.errors===0?3:(c.accPct>=85?2:1);
     const statsHtml='<div class="stats-grid">'+
       '<div class="stat-box"><b>'+(c.accPct||100)+'%</b><span>Precisão</span></div>'+
@@ -4081,10 +4267,11 @@ if(playing){
   }
 }else if(rhythmMode && cur.state==="play" && !pausedRhythm){
   if(cdUntil>now){
-    const cdStep = CD_STEP_MS / (rhythmSpeed || 1);
+    const cdStep = CD_STEP_MS;
     const rem=cdUntil-now;
-    const nCd=Math.max(1,Math.min(3,Math.ceil(rem/cdStep)));
+    const nCd=Math.max(1,Math.min(CD_COUNT,Math.ceil(rem/cdStep)));
     pos=cur.step; // pista parada: só começa a descer quando a contagem termina
+    cur.lead=LEAD_BEATS;
     const ov=$("cdOv");
     if(ov && ov.firstChild)ov.firstChild.nodeValue=String(nCd);
     if(nCd!==cdLastShown){
@@ -4092,10 +4279,11 @@ if(playing){
       tone(nCd===1?72:60,0.35);
     }
   }else{
-    if(cdUntil!==0){cdUntil=0;cdLastShown=0;setMusicPausedForCountdown(false);stepT0=now;const ov=$("cdOv");if(ov)ov.remove()}
+    if(cdUntil!==0){cdUntil=0;cdLastShown=0;setMusicPausedForCountdown(false);stepT0=now+LEAD_BEATS*beatMs()/(rhythmSpeed||1);const ov=$("cdOv");if(ov)ov.remove()}
     const stCur=cur.steps[cur.step];
     const dur=stepDurMs(stCur);
     const elapsed=now-stepT0;
+    cur.lead=Math.max(0,-elapsed)/(beatMs()/(rhythmSpeed||1));
     const frac=Math.min(1,Math.max(0,elapsed/dur));
     // Sempre no relógio musical — evita “puxar” as notas
     pos=cur.step+frac;
@@ -4127,10 +4315,19 @@ if(playing){
   }
 }else if(!pausedRhythm){
   // Lições sem ritmo: perseguição suave e contínua (sem pulo ao mudar de passo)
-  const target=cur.step;
+  let target=cur.step;
+  const hw=cur.waitHold&&cur.holds&&cur.holds.find(h=>h.step===cur.step&&h.state==="on");
+  if(hw){ // a pista anda junto enquanto a nota é segurada
+    const prog=Math.min(1,Math.max(0,1-(hw.end-now)/holdMs(hw.x)));
+    target=pos=cur.step+prog*Math.min(1,holdBeats(hw.x)/((cur.dur&&cur.dur[cur.step])||holdBeats(hw.x)));
+  }
   const diff=target-pos;
   if(Math.abs(diff)<0.001){
     pos=target;
+  }else if(diff>0&&cur.cum){
+    // velocidade constante, no andamento da lição (igual às notas longas)
+    const beats=cur.dur[Math.max(0,Math.min(cur.dur.length-1,Math.floor(pos+0.001)))]||1;
+    pos=Math.min(target,pos+dt*1000/(beats*beatMs()/(rhythmSpeed||1)));
   }else{
     // ~6–7 half-lives por segundo: chega em ~350ms sem overshoot
     const k=1-Math.exp(-7.5*dt);
@@ -4221,22 +4418,30 @@ const sOf=d=>1/(1+KK*Math.max(d,-1.4)),yOf=s=>HZ+(hy-HZ)*s,X=(x,s)=>cx+(x-cx)*s*
 const sBot=(H-HZ)/(hy-HZ),sTop=(0-HZ)/(hy-HZ);
 if(!cur.cum){const n=cur.steps.length;cur.dur=cur.steps.map(st=>Math.max(...st.map(x=>x.dur||1)));cur.cum=[0];for(let i=0;i<n;i++)cur.cum.push(cur.cum[i]+cur.dur[i])}
 const tAt=p=>{const n=cur.steps.length;if(p<=0)return p;if(p>=n)return cur.cum[n]+(p-n);const i=Math.floor(p);return cur.cum[i]+(p-i)*cur.dur[i]};
-const T0=tAt(pos);
+const T0=tAt(pos)-(rhythmMode&&cur.lead||0);
 const poly=(pts,fill)=>{hx.beginPath();pts.forEach((p,i)=>i?hx.lineTo(p[0],p[1]):hx.moveTo(p[0],p[1]));hx.closePath();hx.fillStyle=fill;hx.fill()};
 const laneQ=(l,r,fill)=>poly([[X(l,sBot),H],[X(r,sBot),H],[X(r,sTop),0],[X(l,sTop),0]],fill);
 const ks=window.__kbGeo.keys;
 if(!ks.length)return;
 const wk=window.__kbGeo.wk,bk=window.__kbGeo.bk;
-wk.forEach((k,i)=>laneQ(k.__l,k.__l+k.__w,i%2?"rgba(148,163,184,.04)":"rgba(226,232,240,.07)"));
-bk.forEach(k=>laneQ(k.__l,k.__l+k.__w,"rgba(2,6,23,.42)"));
-hx.strokeStyle="rgba(148,163,184,.10)";hx.lineWidth=1;
+/* Fundo em degradê + cada pista com a cor da própria nota, mais forte perto do teclado */
+const claro=document.documentElement.dataset.theme==="light";
+const grad=(c0,c1)=>{const g=hx.createLinearGradient(0,0,0,H);g.addColorStop(0,c0);g.addColorStop(1,c1);return g};
+hx.fillStyle=claro?grad("#eef2ff","#dbe4f5"):grad("#070a1a","#171b3d");
+laneQ(window.__kbGeo.xl,window.__kbGeo.xr,hx.fillStyle);
+wk.forEach(k=>{
+  const c=noteStyle(+k.dataset.n).hex;
+  if(/^#[0-9a-f]{6}$/i.test(c))laneQ(k.__l,k.__l+k.__w,grad(c+"00",c+(claro?"40":"30")));
+});
+bk.forEach(k=>laneQ(k.__l,k.__l+k.__w,claro?"rgba(15,23,42,.14)":"rgba(2,4,14,.55)"));
+hx.strokeStyle=claro?"rgba(71,85,105,.22)":"rgba(129,140,248,.18)";hx.lineWidth=1;
 wk.forEach(k=>{const x=k.__l;hx.beginPath();hx.moveTo(X(x,sBot),H);hx.lineTo(X(x,sTop),0);hx.stroke()});
 
 const xl=window.__kbGeo.xl,xr=window.__kbGeo.xr;
 const firstBeat=Math.ceil(T0);
 for(let b=firstBeat;b<=T0+DM;b++){
   const sB=sOf(b-T0),yB=yOf(sB);
-  hx.strokeStyle=(b%4===0)?"rgba(251,191,36,.22)":"rgba(255,255,255,.06)";
+  hx.strokeStyle=(b%4===0)?"rgba(56,189,248,.45)":(claro?"rgba(15,23,42,.08)":"rgba(165,180,252,.10)");
   hx.lineWidth=(b%4===0)?1.5:1;
   hx.beginPath();hx.moveTo(X(xl,sB),yB);hx.lineTo(X(xr,sB),yB);hx.stroke();
 }
@@ -5477,6 +5682,138 @@ html body.ls.view-sheet #sheetCanvas{
       },120);
     }).observe(box);
   }
+})();
+</script>
+<script>
+/* Mapeamento personalizado do teclado do computador */
+(function(){
+  const PAD={...KEYS};
+  const grava=()=>{try{localStorage.setItem("tc-keymap",JSON.stringify(KEYS))}catch(e){}};
+  function aplica(m){
+    Object.keys(KEYS).forEach(k=>delete KEYS[k]);Object.assign(KEYS,m);
+    Object.keys(_pcKey).forEach(n=>delete _pcKey[n]);
+    Object.keys(KEYS).forEach(k=>{if(!(KEYS[k] in _pcKey))_pcKey[KEYS[k]]=k.toUpperCase()});
+  }
+  try{
+    const m=JSON.parse(localStorage.getItem("tc-keymap"));
+    if(m&&typeof m==="object"){
+      const ok=Object.entries(m).filter(([k,n])=>k.length===1&&Number.isInteger(n)&&n>=36&&n<=72);
+      if(ok.length)aplica(Object.fromEntries(ok));
+    }
+  }catch(e){}
+  const NOMES=["Dó","Dó♯","Ré","Ré♯","Mi","Fá","Fá♯","Sol","Sol♯","Lá","Lá♯","Si"];
+  const d=document.createElement("dialog");
+  d.style.cssText="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px;width:min(560px,94vw);max-height:88vh;overflow:auto";
+  document.body.appendChild(d);
+  let esperando=null;
+  function desenha(){
+    let h='<b>Teclas do computador</b><p class="note">Toque numa nota e aperte a letra, número ou símbolo desejado. Esc cancela.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px">';
+    for(let n=48;n<=72;n++){
+      const ks=Object.keys(KEYS).filter(k=>KEYS[k]===n).map(k=>k.toUpperCase()).join(" ")||"—";
+      h+='<button type="button" class="btn sm '+(esperando===n?"ok":"ghost")+'" data-n="'+n+'" style="flex-direction:column;gap:0">'+NOMES[n%12]+(Math.floor(n/12)-1)+'<b>'+(esperando===n?"aperte…":escHTML(ks))+'</b></button>';
+    }
+    d.innerHTML=h+'</div><div class="row"><button type="button" class="btn sm ghost" data-a="num">Usar 1–8 no Dó4–Dó5</button><button type="button" class="btn sm ghost" data-a="pad">Restaurar padrão</button><button type="button" class="btn sm" data-a="fim">Fechar</button></div>';
+  }
+  function define(n,k){
+    const m={...KEYS};
+    Object.keys(m).forEach(x=>{if(m[x]===n)delete m[x]});
+    m[k]=n;aplica(m);
+  }
+  d.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.n){esperando=+b.dataset.n}
+    else if(b.dataset.a==="fim"){d.close();return}
+    else if(b.dataset.a==="pad"){esperando=null;aplica(PAD);grava()}
+    else if(b.dataset.a==="num"){esperando=null;[60,62,64,65,67,69,71,72].forEach((n,i)=>define(n,String(i+1)));grava()}
+    desenha();
+  });
+  /* com a janela aberta, nenhuma tecla toca nota */
+  addEventListener("keydown",e=>{
+    if(!d.open)return;
+    if(esperando===null)return e.stopImmediatePropagation();
+    e.preventDefault();e.stopImmediatePropagation();
+    if(e.key==="Escape"){esperando=null;desenha();return}
+    if(e.key.length!==1||e.key===" "||e.ctrlKey||e.metaKey||e.altKey)return;
+    define(esperando,e.key.toLowerCase());grava();esperando=null;desenha();
+  },true);
+  d.addEventListener("close",()=>{esperando=null});
+  const bt=document.createElement("button");
+  bt.type="button";bt.className="pill";bt.textContent="⌨ Teclas";
+  bt.onclick=()=>{pcHeld.forEach(n=>release(n));pcHeld.clear();desenha();d.showModal();bt.blur()};
+  const barra=document.querySelector(".topbar-actions");if(barra)barra.appendChild(bt);
+})();
+</script>
+<style>
+/* ===== Visual da tela inicial e da conclusão (não altera a área de tocar) ===== */
+html body:not(.ls):not(.mode-free) main{max-width:980px;width:100%;margin-inline:auto;scroll-behavior:smooth}
+html body:not(.ls) .path{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+html body:not(.ls) .node{width:100%;min-width:0;min-height:76px;box-shadow:0 2px 10px rgba(0,0,0,.18);border-radius:18px}
+html body:not(.ls) .node>span:last-child{min-width:0}
+html body:not(.ls) .node b{line-height:1.25}
+html body:not(.ls) .node small{display:block;line-height:1.35;margin-top:2px}
+html body:not(.ls) .node .dot{width:42px;height:42px;font-size:15px;border-radius:50%}
+html body:not(.ls) .node.done{background:linear-gradient(135deg,rgba(34,197,94,.10),var(--card) 60%)}
+@media (hover:hover){html body:not(.ls) .node:hover{border-color:var(--acc);transform:translateY(-2px)}}
+html body:not(.ls) .lvl{font-size:14px;color:var(--ink);text-transform:none;letter-spacing:0;margin-top:26px;padding-left:10px;border-left:4px solid var(--acc)}
+body.ls .card .stats-grid{margin-block:8px}
+@media (orientation:landscape) and (max-height:560px){
+  html body:not(.ls) header{padding-block:6px}
+  html body:not(.ls) .node{min-height:64px;padding-block:8px}
+  body.ls .win-icon{font-size:30px}
+  body.ls .win-title{font-size:19px}
+  body.ls .card .stars{font-size:24px !important;margin:4px 0 !important}
+  body.ls .actions{margin-top:8px;gap:6px}
+  body.ls .actions .btn.big{min-width:0;min-height:40px;padding:8px 14px;font-size:14px}
+}
+</style>
+<style>
+#festa{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,2.5vh,20px);padding:max(16px,env(safe-area-inset-top,0px)) 20px max(16px,env(safe-area-inset-bottom,0px));overflow:auto;animation:fSobe .3s ease-out}
+#festa h2{margin:0;color:var(--gold);font-size:clamp(24px,6vh,34px);text-align:center;animation:fPula .5s .15s both}
+#festa .es{display:flex;gap:10px;font-size:clamp(44px,13vh,76px);line-height:1}
+#festa .es span{color:var(--line);animation:fPula .5s both}
+#festa .es span.g{color:#facc15;filter:drop-shadow(0 4px 0 #a16207)}
+#festa .cx{display:flex;gap:10px;width:min(440px,100%)}
+#festa .cx div{flex:1;border:2px solid var(--c);background:var(--c);border-radius:16px;overflow:hidden;text-align:center;animation:fPula .45s both}
+#festa .cx small{display:block;color:#0b1020;font-weight:800;font-size:11px;text-transform:uppercase;padding:4px}
+#festa .cx b{display:block;background:var(--card);border-radius:13px;padding:12px 4px;font-size:22px;color:var(--c)}
+#festa .btn{width:min(440px,100%);font-size:17px;text-transform:uppercase;flex:none;animation:fPula .4s 1.4s both}
+@keyframes fSobe{from{transform:translateY(100%)}}
+@keyframes fPula{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{transform:scale(1)}}
+</style>
+<script>
+/* Tela de comemoração ao concluir */
+(function(){
+  const som=(n,t)=>setTimeout(()=>{try{tone(n,.6);setTimeout(()=>releaseTone(n,true),220)}catch(e){}},t);
+  function festa(c){
+    document.getElementById("festa")?.remove();
+    const est=c.errors===0?3:(c.accPct>=85?2:1);
+    const seg=Math.max(1,Math.round((performance.now()-c.startedAt)/1000));
+    const tit=est===3?"Perfeito!":est===2?"Mandou bem!":c.isMusic?"Peça concluída!":"Lição concluída!";
+    const d=document.createElement("div");d.id="festa";d.setAttribute("role","dialog");d.setAttribute("aria-label",tit);
+    const caixa=(cor,nome,val,i)=>'<div style="--c:'+cor+';animation-delay:'+(.85+i*.18)+'s"><small>'+nome+'</small><b>'+val+'</b></div>';
+    d.innerHTML='<div class="es">'+[1,2,3].map(i=>'<span class="'+(i<=est?"g":"")+'" style="animation-delay:'+(.2+i*.2)+'s">★</span>').join("")+'</div><h2>'+tit+'</h2><div class="cx">'+
+      caixa("#fbbf24","Precisão",'<span data-ate="'+(c.accPct??100)+'">0</span>%',0)+
+      caixa("#38bdf8","Combo",'<span data-ate="'+c.maxCombo+'">0</span>x',1)+
+      caixa("#4ade80","Tempo",Math.floor(seg/60)+":"+String(seg%60).padStart(2,"0"),2)+
+      '</div><button type="button" class="btn ok">Continuar</button>';
+    document.body.appendChild(d);
+    d.querySelector("button").onclick=()=>d.remove();
+    const ini=performance.now()+900;
+    (function conta(t){
+      const f=Math.min(1,Math.max(0,(t-ini)/700));
+      d.querySelectorAll("[data-ate]").forEach(e=>e.textContent=Math.round(e.dataset.ate*f));
+      if(f<1&&d.isConnected)requestAnimationFrame(conta);
+    })(performance.now());
+    [60,64,67].forEach((n,i)=>som(n,150+i*130));som(72,560);
+    /* se seguir pelo teclado ou sair, a tela fecha sozinha */
+    const vigia=setInterval(()=>{if(!d.isConnected)clearInterval(vigia);else if(cur!==c||c.state!=="win")d.remove()},200);
+  }
+  const fim=finish;
+  finish=function(){
+    const r=fim.apply(this,arguments);
+    if(cur&&cur.state==="win")festa(cur);
+    return r;
+  };
 })();
 </script>
 </body>
